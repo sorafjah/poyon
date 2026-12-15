@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <title>ポヨーン！ふうせん</title>
-<meta name="description" content="ふうせんを打って遊ぶ3Dゲーム2本。ふくらまし ふうせん と ちいさくシュート。はじめにはやさ・ジャンプ・ステージを選べます。">
-<meta name="claude:search" content="風船を打って遊ぶ3Dゲームの入口ページ。「ふくらまし ふうせん」（打つほど大きくなり8回目で割る）と「ちいさくシュート」（打つほど小さくなりゴールの輪に入れる）の2本から選ぶ。はやさ、ジャンプ（ボタン/じどう）、おとと、ステージ（ひろば・たからさがし・あめのひ・どうぶつえん・もぐらのはたけ・おおさわぎ）を最初に選べ、2本とも同じ設定で遊べる。ステージごとに、かぜ・とり・いぬ・ねこ・もぐら・あめ・みずたまり、ほし・コイン・トランポリン・ゴールドふうせんが出る。スマホ・タブレット・パソコン対応。">
+<meta name="description" content="ふうせんを打って遊ぶ3Dゲーム2本。ふくらまし ふうせん、ちいさくシュート、わらわらふうせん。はじめにはやさ・ジャンプ・ステージを選べます。">
+<meta name="claude:search" content="風船を打って遊ぶ3Dゲームの入口ページ。「ふくらまし ふうせん」（打つほど大きくなり8回目で割る）、「ちいさくシュート」（打つほど小さくなりゴールの輪に入れる）、「わらわらふうせん」（風船が3つ同時。1つを4回打つと割れる。全部割ればクリア）の3本から選ぶ。ステージ（ひろば・たからさがし・あめのひ・どうぶつえん・もぐらのはたけ・おおさわぎ）、はやさ、ジャンプ、おとを選べる。スマホ・タブレット・パソコン対応。">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&display=swap">
 <style>
@@ -24,12 +24,12 @@ h1 .l1 b:nth-child(1){color:#ff5a4d}h1 .l1 b:nth-child(2){color:#ffa62b}h1 .l1 b
 h1 .l2 b:nth-child(1){color:#a073f0}h1 .l2 b:nth-child(2){color:#ff7a3d}h1 .l2 b:nth-child(3){color:#2cc4b4}h1 .l2 b:nth-child(4){color:#ff6fa8}
 h1 b:nth-child(2){--i:1}h1 b:nth-child(3){--i:2}h1 b:nth-child(4){--i:3}h1 b:nth-child(5){--i:4}
 .lead{width:fit-content;margin:12px auto 18px;background:var(--paper);border-radius:99px;padding:4px 22px;font-size:19px}
-.games{display:grid;gap:16px;grid-template-columns:1fr 1fr}
+.games{display:grid;gap:16px;grid-template-columns:repeat(3,1fr)}
 .game{display:block;text-decoration:none;background:var(--paper);border-radius:30px;border:3px solid #fff;box-shadow:0 6px 0 #17324d33,0 0 0 3px #ffd43b55;overflow:hidden;transition:transform .12s}
 .game:active{transform:translateY(3px)}
 .game img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;background:#bfe6f5}
 .game div{padding:12px 18px 16px;text-align:center}
-.game h2{margin:0;font-size:28px;line-height:1.25}
+.game h2{margin:0;font-size:24px;line-height:1.25}
 .game p{margin:2px 0 10px;font-size:16px}
 .go{display:block;border-radius:99px;background:linear-gradient(#ff7a59,#ee4b36);color:#fff;font-size:24px;padding:8px 0;box-shadow:0 6px 0 #a93120}
 .card{margin-top:20px;background:var(--paper);border-radius:30px;border:3px solid #fff;box-shadow:0 6px 0 #17324d33,0 0 0 3px #ffd43b55;padding:16px 18px 10px}
@@ -40,11 +40,18 @@ h1 b:nth-child(2){--i:1}h1 b:nth-child(3){--i:2}h1 b:nth-child(4){--i:3}h1 b:nth
 .seg button{flex:1;display:flex;align-items:center;justify-content:center;min-height:48px;border-radius:18px;background:#fff;border:2.5px solid #cfe5ee;box-shadow:0 4px 0 #cfe5ee;font-size:15px;line-height:1.25;color:#4b6b7c;white-space:nowrap;transition:transform .12s,box-shadow .12s}
 .seg button[aria-pressed=true]{background:#ff7a59;border-color:#ff7a59;color:#fff;box-shadow:0 4px 0 #c9482b;transform:translateY(-2px)}
 .row.multi{grid-template-columns:1fr;gap:6px}.seg.wrap{flex-wrap:wrap}.seg.wrap button{flex:1 1 28%}.row.multi>.sd{grid-column:1/-1}
-.sd{margin:2px 2px 0;font-size:14px;color:#4b6b7c;text-align:center}
+.sd{margin:2px 2px 8px;font-size:14px;color:#4b6b7c;text-align:center}
 .seg button:active{transform:translateY(2px);box-shadow:0 1px 0 #cfe5ee}
 button:focus-visible,a:focus-visible{outline:4px solid #17324d;outline-offset:3px}
 @media(max-width:700px){.games{grid-template-columns:1fr}.game{display:grid;grid-template-columns:42% 1fr;align-items:center}.game img{aspect-ratio:1/1;height:100%}.game div{padding:10px 12px}.game h2{font-size:19px;white-space:nowrap}.game p{font-size:14px;margin-bottom:8px}.go{font-size:20px}}
-@media(min-width:701px){.set{display:grid;grid-template-columns:1fr 1fr;column-gap:26px}.row.multi{grid-column:1/-1}.row{grid-template-columns:6.2em 1fr}}
+@media(min-width:701px){.game{display:flex;flex-direction:column}.game div{flex:1;display:flex;flex-direction:column;justify-content:space-between}.set:not([hidden]){display:grid;grid-template-columns:1fr 1fr;column-gap:26px}.row.multi{grid-column:1/-1}.row{grid-template-columns:6.2em 1fr}}
+.stg{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:8px}
+.tile{min-height:64px;border-radius:20px;color:#fff;font-size:17px;border:3px solid transparent;box-shadow:0 5px 0 rgba(0,0,0,.2);text-shadow:0 1px 0 rgba(0,0,0,.2);padding:6px 4px}
+.tile[aria-pressed=true]{border-color:#17324d;transform:translateY(-2px);box-shadow:0 5px 0 #17324d}
+.t-plain{background:#3fbf62}.t-treasure{background:#e8b21a}.t-rain{background:#6fa8e0}.t-zoo{background:#f49a63}.t-mole{background:#b88b6e}.t-fest{background:#f283ac}
+.gear{display:flex;align-items:center;gap:6px;margin:6px auto 10px;padding:6px 18px;border-radius:99px;background:#e6f1f6;color:#17324d;font-size:15px}
+.gear[aria-expanded=true]{background:#17324d;color:#fff}
+@media(max-width:700px){.games{grid-template-columns:1fr}.stg{grid-template-columns:repeat(3,1fr);gap:7px}.tile{font-size:14px;min-height:56px}}
 </style>
 </head>
 <body>
@@ -54,11 +61,14 @@ button:focus-visible,a:focus-visible{outline:4px solid #17324d;outline-offset:3p
   <nav class="games" aria-label="ゲームえらび">
     <a class="game" href="balloon/"><img src="card_balloon.jpg" alt="ふくらまし ふうせんの がめん" width="640" height="480"><div><h2>ふくらまし ふうせん</h2><p>うつほど おおきく！ 8かいで ポンッ！</p><span class="go">あそぶ</span></div></a>
     <a class="game" href="shoot/"><img src="card_shoot.jpg" alt="ちいさくシュートの がめん" width="640" height="480"><div><h2>ちいさくシュート</h2><p>うつほど ちいさく！ わっかに シュート！</p><span class="go">あそぶ</span></div></a>
+    <a class="game" href="wara/"><img src="card_wara.jpg" alt="わらわらふうせんの がめん" width="640" height="480"><div><h2>わらわらふうせん</h2><p>3この ふうせんを ぜんぶ わろう！</p><span class="go">あそぶ</span></div></a>
   </nav>
-  <section class="card" aria-label="せってい">
-    <h2>せってい</h2>
-    <p>2つの ゲームで どちらも きくよ。あとから ゲームの なかでも かえられます。</p>
-    <div class="set" id="set"></div>
+  <section class="card" aria-label="ステージとせってい">
+    <h2>ステージを えらぼう</h2>
+    <p>どの ゲームでも つかえるよ。</p>
+    <div class="stg" id="stg"></div><p class="sd" id="sdd"></p>
+    <button class="gear" id="gear" aria-expanded="false"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M19.4 13a7.6 7.6 0 0 0 0-2l2.1-1.6-2-3.5-2.5 1a7.4 7.4 0 0 0-1.7-1l-.4-2.7h-4l-.4 2.7c-.6.2-1.2.6-1.7 1l-2.5-1-2 3.5L4.6 11a7.6 7.6 0 0 0 0 2l-2.1 1.6 2 3.5 2.5-1c.5.4 1.1.8 1.7 1l.4 2.7h4l.4-2.7c.6-.2 1.2-.6 1.7-1l2.5 1 2-3.5zM12 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z"/></svg>せってい</button>
+    <div class="set" id="set" hidden></div>
   </section>
 </main>
 <script>
@@ -66,7 +76,12 @@ const DEF=[['speed','はやさ',[['slow','ゆっくり'],['mid','ふつう'],['f
 const INFO={plain:'まずは これ！ じゃまものも ボーナスも なしの ふつうの ゲーム。',treasure:'コイン・ほし・トランポリン・ゴールドふうせんで とくてんを ふやそう。じゃまものは いないよ。',rain:'あめで ゆかが つるつる！ みずたまりと かぜも ふいてくるよ。',zoo:'とり・いぬ・ねこが おじゃましに くるよ。いぬは ジャンプで よけよう。',mole:'もぐらが ゆかから でてくる！ トランポリンで とびこえよう。',fest:'ぜんぶ のせ！ にぎやかで たいへんな ステージ。'};
 let opt={speed:'mid',jump:'btn',snd:'on',stage:'plain'};
 try{const o=JSON.parse(localStorage.getItem('poyonOpt')||'{}');for(const[k,,v,m]of DEF){if(m){if(typeof o[k]==='string')opt[k]=o[k].split(',').filter(x=>v.some(y=>y[0]===x)).join(',')}else if(v.some(x=>x[0]===o[k]))opt[k]=o[k]}}catch{}
-function draw(){document.getElementById('set').innerHTML=DEF.map(([k,n,v,m])=>`<div class="row${m?' multi':''}"><span>${n}</span><div class="seg${m?' wrap':''}">${v.map(([a,t])=>`<button data-k="${k}" data-v="${a}" aria-pressed="${opt[k]===a}">${t}</button>`).join('')}</div>${k==='stage'?`<p class="sd">${INFO[opt.stage]||''}</p>`:''}</div>`).join('')}
+const STGD=DEF.find(d=>d[0]==='stage')[2],OTH=DEF.filter(d=>d[0]!=='stage');let gearOpen=false;
+function draw(){document.getElementById('stg').innerHTML=STGD.map(([a,t])=>`<button class="tile t-${a}" data-k="stage" data-v="${a}" aria-pressed="${opt.stage===a}">${t}</button>`).join('');
+document.getElementById('sdd').textContent=INFO[opt.stage]||'';
+const st=document.getElementById('set');st.hidden=!gearOpen;document.getElementById('gear').setAttribute('aria-expanded',gearOpen);
+st.innerHTML=OTH.map(([k,n,v])=>`<div class="row"><span>${n}</span><div class="seg">${v.map(([a,t])=>`<button data-k="${k}" data-v="${a}" aria-pressed="${opt[k]===a}">${t}</button>`).join('')}</div></div>`).join('')}
+document.getElementById('gear').onclick=()=>{gearOpen=!gearOpen;draw()};
 draw();
 document.addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(!b)return;opt[b.dataset.k]=b.dataset.v;try{localStorage.setItem('poyonOpt',JSON.stringify(opt))}catch{}draw()});
 </script>
