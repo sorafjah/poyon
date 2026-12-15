@@ -492,7 +492,7 @@ function stepB(dt){
   if(b.y-b.r<0){b.y=b.r;b.vy=state==='play'?2.1:5;b.vx*=.4;b.vz*=.4;b.sv=-5;
     if(state==='play'&&!b.drop){b.drop=true;combo=0;if(b.level>0){b.level--;say('ぷしゅ〜',b.x,b.y,b.z)}potan();hud()}}
   if(state!=='play')return;
-  if(b.level===0&&!fx&&!b.esc){const o=b.idle||0;b.idle=o+dt;if(b.idle>8&&Math.floor(b.idle*2)!==Math.floor(o*2))tone(880,880,.07,.12);if(b.idle>14){b.esc=true;combo=0;tone(700,200,.5,.25);say('にげた〜！',b.x,b.y,b.z);hud()}}else if(b.level>0)b.idle=0;
+  if(b.level===0&&!fx&&!b.esc){const o=b.idle||0;b.idle=o+dt;if(b.idle>8&&Math.floor(b.idle*2)!==Math.floor(o*2))tone(880,880,.07,.12);if(b.idle>14){b.esc=true;combo=0;tone(700,200,.5,.25);for(const q of B)if(q!==b&&q.on&&q.level>0)q.level--;say('にげた〜！',b.x,b.y,b.z);hud()}}else if(b.level>0)b.idle=0;
   const d=dist(),u=under(d);
   if(p.mode){if(p.tgt===b){p.jt+=dt;if(u<=p.y+REACH||p.jt>(p.mode==='super'?.45:.3))hit(p.mode==='super')}}
   else if(opt.jump==='auto'){
