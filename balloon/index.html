@@ -406,7 +406,7 @@ const key={},stick={id:null,x:0,y:0,ox:0,oy:0};
 const cIdx=()=>Math.round(level*(COL.length-1)/MAX);
 function reset(){b.idle=0;b.esc=false;
   Object.assign(p,{x:0,y:0,z:1.6,vx:0,vz:0,vy:0,face:0,mode:'',jt:0,stun:0});
-  Object.assign(b,{idle:0,esc:false,x:0,y:6.2,z:0,vx:0,vy:0,vz:0,r:lvR(0),s:0,sv:0,drop:false,on:true,al:1,rot:0,wx:0,wz:0});
+  Object.assign(b,{gb:0,esc:false,x:0,y:6.2,z:0,vx:0,vy:0,vz:0,r:lvR(0),s:0,sv:0,drop:false,on:true,al:1,rot:0,wx:0,wz:0});
   time=hits=combo=best=level=cool=joy=kick=0;fx=null;conf.visible=prize.visible=false;flash.visible=false;balM.color.copy(COL[0]);gimReset();hud()}
 function hud(){$('#msg').textContent=fx?'いくぞ〜！':level>=MAX?'つぎで われるよ！':'あと '+(MAX+1-level)+' かい';$('#cnt').textContent=combo>1?combo+' れんぞく':'';$('#bar i').style.width=level/MAX*100+'%'}
 const v3=new T.Vector3();
@@ -453,7 +453,8 @@ function hit(sup){
   let tx=b.x+vx*3.2,tz=b.z+vz*3.2,d=Math.hypot(tx,tz);if(d>6.6){tx*=6.6/d;tz*=6.6/d}
   b.vx=(tx-b.x)/3.2;b.vz=(tz-b.z)/3.2;
   poyon(combo,sup);say(sup?'スーパーポヨーン！':level>=6?'ポヨヨーン！':level>=3?'ポヨーン！':'ポヨン！',b.x,b.y,b.z);hud()}
-function respawnB(){const a=rnd(6.28),rr=rnd(3);b.esc=false;b.idle=0;b.x=Math.cos(a)*rr;b.z=Math.sin(a)*rr;b.y=8;b.vx=b.vy=b.vz=0;b.wx=b.wz=0;b.drop=false;b.sv=-6}
+function escapeB(){b.esc=true;combo=0;tone(700,200,.5,.25);say('にげた〜！',b.x,b.y,b.z);hud()}
+function respawnB(){const a=rnd(6.28),rr=rnd(3);b.esc=false;b.gb=0;b.x=Math.cos(a)*rr;b.z=Math.sin(a)*rr;b.y=8;b.vx=b.vy=b.vz=0;b.wx=b.wz=0;b.drop=false;b.sv=-6}
 function step(dt){
   gimStep(dt);p.stun-=dt;
   if(fx)stepFx(dt);
@@ -476,17 +477,17 @@ function step(dt){
   /* ふうせん */
   const spd={slow:.68,mid:1,fast:1.35}[opt.speed],bt=state==='play'?dt*spd:dt;
   if(state==='play'&&!fx)time+=dt;
-  if(b.esc){b.y+=6*dt;b.idle=0;if(b.y>18)respawnB();return}
+  if(b.esc){b.y+=6*dt;if(b.y>18)respawnB();return}
   const nr=damp(b.r,lvR(level)*(fx?1.15:1),9,dt);b.y+=nr-b.r;b.r=nr;
   if(!fx){b.vy=Math.max(b.vy-G*bt,-TERM);b.x+=(b.vx+b.wx)*bt;b.z+=(b.vz+b.wz)*bt;b.y+=b.vy*bt}
   b.wx*=Math.exp(-1.2*dt);b.wz*=Math.exp(-1.2*dt);b.rot+=dt;
   const br=Math.hypot(b.x,b.z);if(br>BALL){const nx=b.x/br,nz=b.z/br;b.x=nx*BALL;b.z=nz*BALL;let vo=b.vx*nx+b.vz*nz;if(vo>0){b.vx-=1.6*vo*nx;b.vz-=1.6*vo*nz}vo=b.wx*nx+b.wz*nz;if(vo>0){b.wx-=vo*nx;b.wz-=vo*nz}}
   const kk=190/(1+b.r*.7);b.sv+=(-kk*b.s-5.5*b.sv)*dt;b.s=clamp(b.s+b.sv*dt,-.42,.42);
   if(fx)return;
-  if(b.y-b.r<0){b.y=b.r;b.vy=state==='play'?2.1:5;b.vx*=.4;b.vz*=.4;b.sv=-5;
+  if(b.y-b.r<0){b.y=b.r;b.vy=state==='play'?2.1:5;if(state==='play'&&level===0&&!fx&&!b.esc){b.gb=(b.gb||0)+1;if(b.gb>=3&&b.gb<5)tone(880,880,.07,.12);if(b.gb>=5)escapeB()}b.vx*=.4;b.vz*=.4;b.sv=-5;
     if(state==='play'&&!b.drop){b.drop=true;combo=0;if(level>0){level--;say('ぷしゅ〜',b.x,b.y,b.z)}potan();hud()}}
   if(state!=='play')return;
-  if(level===0&&!fx&&!b.esc){const o=b.idle||0;b.idle=o+dt;if(b.idle>8&&Math.floor(b.idle*2)!==Math.floor(o*2))tone(880,880,.07,.12);if(b.idle>14){b.esc=true;combo=0;tone(700,200,.5,.25);say('にげた〜！',b.x,b.y,b.z);hud()}}else if(level>0)b.idle=0;
+  if(level>0)b.gb=0;
   const d=dist(),u=under(d);
   if(p.mode){p.jt+=dt;if(u<=p.y+REACH||p.jt>(p.mode==='super'?.45:.3))hit(p.mode==='super')}
   else if(opt.jump==='auto'){
@@ -514,7 +515,7 @@ function view(dt){
   const near=b.on&&state==='play'&&dist()<catchR()+1.2&&(b.vy<0||b.drop),up=slip?2.1:p.mode||joy>0||cool>.15?2.85:near?2.3:.35;
   arms.forEach((a,i)=>{const s=i?1:-1,u=fx?(i?2.9:.3):up;a.rotation.z=damp(a.rotation.z,s*u,16,dt);a.rotation.x=fx?0:Math.sin(p.run+i*Math.PI)*.8*sp*(u<1?1:0)});
   pSh.position.set(p.x,.03,p.z);pSh.scale.setScalar(Math.max(.25,.75-p.y*.1));pSh.material.opacity=.7;
-  const shk=b.on?(level>=MAX?.035*b.r*(fx?2:1):0)+((b.idle||0)>8&&!b.esc?.04*b.r*(1+((b.idle||0)-8)/3):0):0;
+  const shk=b.on?(level>=MAX?.035*b.r*(fx?2:1):0)+((b.gb||0)>=3&&!b.esc?.04*b.r*(1+((b.gb||0)-2)/2):0):0;
   bal.visible=shine.visible=b.on;bal.position.set(b.x+Math.sin(clock*47)*shk*.4,b.y+Math.sin(clock*39)*shk*.3,b.z);
   bal.scale.set(b.r*(1-b.s*.5),b.r*(1+b.s),b.r*(1-b.s*.5));balIn.rotation.set(.35+Math.sin(b.rot*1.1)*.3,b.rot*.4,Math.sin(b.rot*.9)*.4);
   balM.color.lerp(COL[cIdx()],1-Math.exp(-7*dt));balM.emissive.copy(balM.color);
