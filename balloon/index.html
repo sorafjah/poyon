@@ -62,6 +62,7 @@ button:focus-visible{outline:4px solid #17324d;outline-offset:3px}
 
 #wd{position:fixed;top:82px;left:50%;translate:-50% 0;display:flex;gap:8px;align-items:center;background:var(--paper);border-radius:99px;padding:3px 16px 3px 10px;box-shadow:0 3px 0 #17324d33;pointer-events:none}#wd svg{width:30px;height:30px}
 @media(prefers-reduced-motion:reduce){.pop{animation-timing-function:steps(1)}}
+.row.multi .seg button[aria-pressed=true]{background:#ff7a59;border-color:#ff7a59;box-shadow:0 4px 0 #c9482b}.row.multi .seg button[aria-pressed=false]{opacity:1}
 </style>
 </head>
 <body>
@@ -96,16 +97,17 @@ import * as T from 'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.modul
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const rnd=(a=1,b=0)=>b+Math.random()*(a-b),clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),damp=(a,b,k,dt)=>a+(b-a)*(1-Math.exp(-k*dt));
 /* ---------- せってい ---------- */
-const DEF=[['speed','はやさ',[['slow','ゆっくり'],['mid','ふつう'],['fast','はやい']]],['jump','ジャンプ',[['btn','ボタン'],['auto','じどう']]],['snd','おと',[['on','あり'],['off','なし']]],['oja','おじゃま',[['wind','かぜ'],['puddle','みずたまり'],['bird','とり'],['dog','いぬ'],['cat','ねこ'],['mole','もぐら'],['rain','あめ']],1],['bon','おたのしみ',[['coin','ほし・コイン'],['tramp','トランポリン'],['gold','ゴールドふうせん']],1]];
-let opt={speed:'mid',jump:'btn',snd:'on',oja:'wind,puddle,bird,dog,cat,mole,rain',bon:'coin,tramp,gold'};
+const DEF=[['speed','はやさ',[['slow','ゆっくり'],['mid','ふつう'],['fast','はやい']]],['jump','ジャンプ',[['btn','ボタン'],['auto','じどう']]],['snd','おと',[['on','あり'],['off','なし']]],['stage','ステージ',[['plain','ひろば'],['treasure','たからさがし'],['rain','あめのひ'],['zoo','どうぶつえん'],['mole','もぐらのはたけ'],['fest','おおさわぎ']],2]];
+const STG={plain:'',treasure:'coin,tramp,gold',rain:'rain,puddle,wind,coin',zoo:'bird,dog,cat,coin',mole:'mole,tramp,coin,gold',fest:'wind,puddle,bird,dog,cat,mole,rain,coin,tramp,gold'};
+let opt={speed:'mid',jump:'btn',snd:'on',stage:'plain'};
 try{const o=JSON.parse(localStorage.getItem('poyonOpt')||'{}');for(const[k,,v,m]of DEF){if(m){if(typeof o[k]==='string')opt[k]=o[k].split(',').filter(x=>v.some(y=>y[0]===x)).join(',')}else if(v.some(x=>x[0]===o[k]))opt[k]=o[k]}}catch{}
-const GS=new Set((opt.oja+','+opt.bon).split(',').filter(Boolean));
+const GS=new Set((STG[opt.stage]||'').split(',').filter(Boolean));
 const lab=()=>{$('#sup').innerHTML=opt.jump==='btn'?'ジャンプ':'スーパー<br>ポヨーン'};
 function drawSet(){
-  for(const e of $$('.set'))e.innerHTML=DEF.map(([k,n,v,m])=>`<div class="row${m?' multi':''}"><span>${n}</span><div class="seg${m?' wrap':''}">${v.map(([a,t])=>`<button data-k="${k}" data-v="${a}"${m?' data-m="1"':''} aria-pressed="${m?GS.has(a):opt[k]===a}">${t}</button>`).join('')}</div></div>`).join('');
+  for(const e of $$('.set'))e.innerHTML=DEF.map(([k,n,v,m])=>`<div class="row${m?' multi':''}"><span>${n}</span><div class="seg${m?' wrap':''}">${v.map(([a,t])=>`<button data-k="${k}" data-v="${a}" aria-pressed="${opt[k]===a}">${t}</button>`).join('')}</div></div>`).join('');
 }
 drawSet();lab();
-document.addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(!b)return;const k=b.dataset.k,v=b.dataset.v;if(b.dataset.m){GS.has(v)?GS.delete(v):GS.add(v);opt[k]=DEF.find(d=>d[0]===k)[2].map(x=>x[0]).filter(x=>GS.has(x)).join(',')}else opt[k]=v;try{localStorage.setItem('poyonOpt',JSON.stringify(opt))}catch{}drawSet();lab();audio();poyon(2)});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(!b)return;const k=b.dataset.k,v=b.dataset.v;if(b.dataset.m){GS.has(v)?GS.delete(v):GS.add(v);opt[k]=[...GS].join(',')}else{opt[k]=v;if(k==='stage'){GS.clear();(STG[v]||'').split(',').filter(Boolean).forEach(x=>GS.add(x))}}try{localStorage.setItem('poyonOpt',JSON.stringify(opt))}catch{}drawSet();lab();audio();poyon(2)});
 /* ---------- おと ---------- */
 let ac,out;
 function audio(){try{if(!ac){ac=new(window.AudioContext||window.webkitAudioContext)();out=ac.createGain();out.gain.value=.5;out.connect(ac.destination)}if(ac.state!=='running')ac.resume()}catch{}}
