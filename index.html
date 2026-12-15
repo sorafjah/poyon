@@ -51,11 +51,11 @@ button:focus-visible{outline:4px solid #17324d;outline-offset:3px}
 .card{border-radius:30px;border:3px solid #fff;box-shadow:0 6px 0 #17324d33,0 0 0 3px #ffd43b55}
 .row>span{font-size:.95em;color:var(--ink)}
 .seg{gap:7px}
-.seg button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;min-height:56px;border-radius:18px;background:#fff;border:2.5px solid #cfe5ee;box-shadow:0 4px 0 #cfe5ee;font-size:13px;line-height:1.25;color:#4b6b7c;transition:transform .12s,box-shadow .12s,background .12s}
+.seg button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;min-height:48px;border-radius:18px;background:#fff;border:2.5px solid #cfe5ee;box-shadow:0 4px 0 #cfe5ee;font-size:15px;line-height:1.25;color:#4b6b7c;transition:transform .12s,box-shadow .12s,background .12s}
 .seg button i{font-style:normal;font-size:21px;line-height:1.15}
 .seg button[aria-pressed=true]{background:#ff7a59;border-color:#ff7a59;color:#fff;box-shadow:0 4px 0 #c9482b;transform:translateY(-2px)}
 .row.multi .seg button[aria-pressed=true]{background:#3fbf62;border-color:#3fbf62;box-shadow:0 4px 0 #2a8d47}
-.row.multi .seg button[aria-pressed=false]{opacity:.7}.row.multi .seg button[aria-pressed=false] i{filter:grayscale(1);opacity:.6}
+.row.multi .seg button[aria-pressed=false]{opacity:.7}
 .seg button:active{transform:translateY(2px);box-shadow:0 1px 0 #cfe5ee}
 .go{border-radius:99px;background:linear-gradient(#ff7a59,#ee4b36);box-shadow:0 6px 0 #a93120}
 @media(orientation:landscape) and (max-height:560px){.seg button{flex-direction:row;gap:5px;min-height:36px;border-radius:14px;font-size:13px}.seg button i{font-size:16px}}
@@ -95,13 +95,13 @@ import * as T from 'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.modul
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const rnd=(a=1,b=0)=>b+Math.random()*(a-b),clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),damp=(a,b,k,dt)=>a+(b-a)*(1-Math.exp(-k*dt));
 /* ---------- せってい ---------- */
-const DEF=[['speed','🏃 はやさ',[['slow','ゆっくり','🐢'],['mid','ふつう','🐕'],['fast','はやい','🐇']]],['jump','🦘 ジャンプ',[['btn','ボタン','🔘'],['auto','じどう','✨']]],['snd','🔊 おと',[['on','あり','🎵'],['off','なし','🔇']]],['gim','🎪 しかけ',[['wind','かぜ','🌬️'],['puddle','みずたまり','💧'],['bird','とり','🐤'],['dog','いぬ','🐶'],['cat','ねこ','🐱']],1]];
+const DEF=[['speed','はやさ',[['slow','ゆっくり'],['mid','ふつう'],['fast','はやい']]],['jump','ジャンプ',[['btn','ボタン'],['auto','じどう']]],['snd','おと',[['on','あり'],['off','なし']]],['gim','しかけ',[['wind','かぜ'],['puddle','みずたまり'],['bird','とり'],['dog','いぬ'],['cat','ねこ']],1]];
 let opt={speed:'mid',jump:'btn',snd:'on',gim:'wind,puddle,bird,dog,cat'};
 try{const o=JSON.parse(localStorage.getItem('poyon')||'{}');for(const[k,,v,m]of DEF){if(m){if(typeof o[k]==='string')opt[k]=o[k].split(',').filter(x=>v.some(y=>y[0]===x)).join(',')}else if(v.some(x=>x[0]===o[k]))opt[k]=o[k]}}catch{}
 const GS=new Set(opt.gim.split(',').filter(Boolean));
 const lab=()=>{$('#sup').innerHTML=opt.jump==='btn'?'ジャンプ':'スーパー<br>ポヨーン'};
 function drawSet(){
-  for(const e of $$('.set'))e.innerHTML=DEF.map(([k,n,v,m])=>`<div class="row${m?' multi':''}"><span>${n}</span><div class="seg${m?' wrap':''}">${v.map(([a,t,ic])=>`<button data-k="${k}" data-v="${a}"${m?' data-m="1"':''} aria-pressed="${m?GS.has(a):opt[k]===a}"><i>${ic}</i>${t}</button>`).join('')}</div></div>`).join('');
+  for(const e of $$('.set'))e.innerHTML=DEF.map(([k,n,v,m])=>`<div class="row${m?' multi':''}"><span>${n}</span><div class="seg${m?' wrap':''}">${v.map(([a,t])=>`<button data-k="${k}" data-v="${a}"${m?' data-m="1"':''} aria-pressed="${m?GS.has(a):opt[k]===a}">${t}</button>`).join('')}</div></div>`).join('');
 }
 drawSet();lab();
 document.addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(!b)return;const k=b.dataset.k,v=b.dataset.v;if(b.dataset.m){GS.has(v)?GS.delete(v):GS.add(v);opt[k]=[...GS].join(',')}else opt[k]=v;try{localStorage.setItem('poyon',JSON.stringify(opt))}catch{}drawSet();lab();audio();poyon(2)});
