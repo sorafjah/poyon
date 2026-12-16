@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <title>ポヨーン！ふうせん</title>
-<meta name="description" content="ふうせんを打って遊ぶ3Dゲーム2本。ふくらまし ふうせん、ちいさくシュート、わらわらふうせん。はじめにはやさ・ジャンプ・ステージを選べます。">
-<meta name="claude:search" content="風船を打って遊ぶ3Dゲームの入口ページ。「ふくらまし ふうせん」（打つほど大きくなり8回目で割る）、「ちいさくシュート」（打つほど小さくなりゴールの輪に入れる）、「わらわらふうせん」（風船が3つ同時。1つを4回打つと割れる。全部割ればクリア）の3本から選ぶ。ステージ（ひろば・たからさがし・あめのひ・どうぶつえん・もぐらのはたけ・おおさわぎ）、はやさ、ジャンプ、おとを選べる。スマホ・タブレット・パソコン対応。">
+<meta name="description" content="ふうせんを打って遊ぶ3Dゲーム3本。ふくらまし ふうせん、ちいさくシュート、わらわらふうせん。はじめにはやさ・ジャンプ・ステージを選べます。">
+<meta name="claude:search" content="風船を打って遊ぶ3Dゲームの入口ページ。「ふくらまし ふうせん」（打つほど大きくなり8回目で割る）、「ちいさくシュート」（打つほど小さくなりゴールの輪に入れる）、「わらわらふうせん」（風船が2つ同時。1つを4回打つと割れる。ほったらかすと仲間を連れてくる）の3本から選ぶ。1回目は広場、2回目からは「どうぶつたくさん」「あめふり」がランダムに出る。はやさ・ジャンプ・おとは歯車の設定で変えられる。スマホ・タブレット・パソコン対応。">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&display=swap">
 <style>
@@ -52,6 +52,7 @@ button:focus-visible,a:focus-visible{outline:4px solid #17324d;outline-offset:3p
 .gear{display:flex;align-items:center;gap:6px;margin:6px auto 10px;padding:6px 18px;border-radius:99px;background:#e6f1f6;color:#17324d;font-size:15px}
 .gear[aria-expanded=true]{background:#17324d;color:#fff}
 @media(max-width:700px){.games{grid-template-columns:1fr}.stg{grid-template-columns:repeat(3,1fr);gap:7px}.tile{font-size:14px;min-height:56px}}
+#stg,#sdd{display:none!important}section[aria-label=せってい]{padding-top:10px;padding-bottom:10px}
 </style>
 </head>
 <body>
@@ -61,12 +62,10 @@ button:focus-visible,a:focus-visible{outline:4px solid #17324d;outline-offset:3p
   <nav class="games" aria-label="ゲームえらび">
     <a class="game" href="balloon/"><img src="card_balloon.jpg" alt="ふくらまし ふうせんの がめん" width="640" height="480"><div><h2>ふくらまし ふうせん</h2><p>うつほど おおきく！ 8かいで ポンッ！</p><span class="go">あそぶ</span></div></a>
     <a class="game" href="shoot/"><img src="card_shoot.jpg" alt="ちいさくシュートの がめん" width="640" height="480"><div><h2>ちいさくシュート</h2><p>うつほど ちいさく！ わっかに シュート！</p><span class="go">あそぶ</span></div></a>
-    <a class="game" href="wara/"><img src="card_wara.jpg" alt="わらわらふうせんの がめん" width="640" height="480"><div><h2>わらわらふうせん</h2><p>3この ふうせんを ぜんぶ わろう！</p><span class="go">あそぶ</span></div></a>
+    <a class="game" href="wara/"><img src="card_wara.jpg" alt="わらわらふうせんの がめん" width="640" height="480"><div><h2>わらわらふうせん</h2><p>ふうせんを ぜんぶ わろう！</p><span class="go">あそぶ</span></div></a>
   </nav>
-  <section class="card" aria-label="ステージとせってい">
-    <h2>ステージを えらぼう</h2>
-    <p>どの ゲームでも つかえるよ。</p>
-    <div class="stg" id="stg"></div><p class="sd" id="sdd"></p>
+  <section class="card" aria-label="せってい">
+    <div class="stg" id="stg" hidden></div><p class="sd" id="sdd" hidden></p>
     <button class="gear" id="gear" aria-expanded="false"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M19.4 13a7.6 7.6 0 0 0 0-2l2.1-1.6-2-3.5-2.5 1a7.4 7.4 0 0 0-1.7-1l-.4-2.7h-4l-.4 2.7c-.6.2-1.2.6-1.7 1l-2.5-1-2 3.5L4.6 11a7.6 7.6 0 0 0 0 2l-2.1 1.6 2 3.5 2.5-1c.5.4 1.1.8 1.7 1l.4 2.7h4l.4-2.7c.6-.2 1.2-.6 1.7-1l2.5 1 2-3.5zM12 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z"/></svg>せってい</button>
     <div class="set" id="set" hidden></div>
   </section>

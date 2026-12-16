@@ -93,7 +93,7 @@ button:focus-visible{outline:4px solid #17324d;outline-offset:3px}
     <p>うつたびに ちいさくなるよ！<br>ゴールの わっかに いれよう</p>
     <div class="set"></div>
     <button class="go" id="start">はじめる</button>
-    <a class="go sub" href="../" style="text-align:center;text-decoration:none;line-height:52px">ゲームを えらぶ</a>
+    <a class="go sub" href="../" style="text-align:center;text-decoration:none;line-height:52px">もどる</a>
   </div>
 </section>
 <section id="stop" class="ov" hidden>
@@ -111,7 +111,7 @@ const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const rnd=(a=1,b=0)=>b+Math.random()*(a-b),clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),damp=(a,b,k,dt)=>a+(b-a)*(1-Math.exp(-k*dt));
 /* ---------- せってい ---------- */
 const DEF=[['speed','はやさ',[['slow','ゆっくり'],['mid','ふつう'],['fast','はやい']]],['jump','ジャンプ',[['btn','ボタン'],['auto','じどう']]],['snd','おと',[['on','あり'],['off','なし']]],['stage','ステージ',[['plain','ひろば','じゃまものも ボーナスも なし。まずは これ！'],['treasure','たからさがし','コイン・ほし・トランポリン・ゴールドふうせんで とくてんを ふやそう'],['rain','あめのひ','あめで ゆかが つるつる。みずたまりと かぜも ふくよ'],['zoo','どうぶつえん','とり・いぬ・ねこが おじゃましに くるよ'],['mole','もぐらのはたけ','もぐらが でてくる！ トランポリンで とびこえよう'],['fest','おおさわぎ','ぜんぶ のせ！ にぎやかで たいへん']],2]];
-const STG={plain:'',treasure:'coin,tramp,gold',rain:'drizzle,puddle,wind,coin',zoo:'bird,dog,cat,coin',mole:'mole,tramp,coin,gold',fest:'wind,puddle,bird,dog,cat,mole,rain,coin,tramp,gold'};
+const STG={plain:'bird',zoo:'bird,dog,cat,mole',rain:'puddle,wind,rain'};
 let opt={speed:'mid',jump:'btn',snd:'on',stage:'plain'};
 try{const o=JSON.parse(localStorage.getItem('poyonOpt')||'{}');for(const[k,,v,m]of DEF){if(m){if(typeof o[k]==='string')opt[k]=o[k].split(',').filter(x=>v.some(y=>y[0]===x)).join(',')}else if(v.some(x=>x[0]===o[k]))opt[k]=o[k]}}catch{}
 const GS=new Set((STG[opt.stage]||'').split(',').filter(Boolean));
@@ -120,7 +120,7 @@ let optsOpen=false;
 const GEAR='<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7zm8.6 5.2-1.7-1a7 7 0 0 0 0-1.4l1.7-1a.6.6 0 0 0 .2-.8l-1.8-3a.6.6 0 0 0-.8-.2l-1.7 1a7.200 7.200 0 0 0-1.200-.7L15.100 4a.6.6 0 0 0-.6-.5h-3.600a.6.600 0 0 0-.6.5l-.2 1.900a7.200 7.200 0 0 0-1.200.7l-1.700-1a.6.6 0 0 0-.8.2l-1.800 3a.6.6 0 0 0 .2.8l1.700 1a7 7 0 0 0 0 1.400l-1.700 1a.6.6 0 0 0-.2.800l1.800 3a.6.6 0 0 0 .8.200l1.700-1a7.200 7.200 0 0 0 1.200.7l.2 1.900a.6.6 0 0 0 .6.500h3.600a.6.6 0 0 0 .6-.5l.2-1.900a7.200 7.200 0 0 0 1.200-.7l1.700 1a.6.6 0 0 0 .8-.2l1.800-3a.6.6 0 0 0-.2-.8z"/></svg>';
 function drawSet(){
   const stg=DEF.find(d=>d[0]==='stage'),oth=DEF.filter(d=>d[0]!=='stage');
-  const html=`<div class="stg-h">ステージを えらぼう</div><div class="stg">${stg[2].map(([a,t,d])=>`<button class="tile t-${a}" data-k="stage" data-v="${a}" aria-pressed="${opt.stage===a}"><b>${t}</b></button>`).join('')}</div><p class="stg-d">${stg[2].find(x=>x[0]===opt.stage)[2]}</p><button class="gear" aria-expanded="${optsOpen}">${GEAR}<span>せってい</span></button><div class="opts"${optsOpen?'':' hidden'}>${oth.map(([k,n,v])=>`<div class="row"><span>${n}</span><div class="seg">${v.map(([a,t])=>`<button data-k="${k}" data-v="${a}" aria-pressed="${opt[k]===a}">${t}</button>`).join('')}</div></div>`).join('')}</div>`;
+  const html=`<button class="gear" aria-expanded="${optsOpen}">${GEAR}<span>せってい</span></button><div class="opts"${optsOpen?'':' hidden'}>${oth.map(([k,n,v])=>`<div class="row"><span>${n}</span><div class="seg">${v.map(([a,t])=>`<button data-k="${k}" data-v="${a}" aria-pressed="${opt[k]===a}">${t}</button>`).join('')}</div></div>`).join('')}</div>`;
   for(const e of $$('.set'))e.innerHTML=html;
 }
 drawSet();lab();
@@ -366,6 +366,7 @@ function xReset(){
   score=0;lastSc=-1;pk.forEach((o,i)=>{o.on=false;o.g.visible=false;o.wait=.8+i*1.1});gd.on=false;gd.g.visible=false;gd.wait=rnd(12,8);
   ml.list=[];moles.forEach(m=>m.g.visible=false);rain.all=GS.has('drizzle');rain.left=rain.all?1e9:0;rain.f=rain.all?1:0;rainI.visible=false;dr.forEach(d=>{d.t=0;d.y=-9});
   const used=[];pads.forEach(q=>{let k=0,x,z;do{const a=rnd(6.28),d=rnd(5.8,2.8);x=Math.cos(a)*d;z=Math.sin(a)*d}while((pud.some(u=>Math.hypot(u.x-x,u.z-z)<u.r+q.r+.6)||used.some(u=>Math.hypot(u.x-x,u.z-z)<3.2)||Math.hypot(x-p.x,z-p.z)<2.6||(typeof GZ!=='undefined'&&z<-3.8&&Math.abs(x)<2.6))&&++k<40);q.x=x;q.z=z;q.g.position.set(x,0,z);used.push(q)})}
+const rbw=new T.Group();[0xff5a5a,0xffa53d,0xffe14d,0x6fd66f,0x4fb3ff,0x8f74ff].forEach((c,i)=>{const m=new T.Mesh(new T.TorusGeometry(26-i*1.1,.56,6,80,Math.PI),new T.MeshBasicMaterial({color:c,transparent:true,opacity:0,fog:false,depthWrite:false}));rbw.add(m)});rbw.position.set(0,-2,-15);rbw.scale.setScalar(.5);rbw.visible=false;S.add(rbw);
 function xClear(){pk.forEach(o=>{o.on=false;o.g.visible=false});gd.on=false;gd.g.visible=false;ml.list=[];moles.forEach(m=>m.g.visible=false);rain.left=0}
 function addScore(v,t){score+=v;say(t||'+'+v,p.x,p.y+1.9,p.z)}
 function xStep(dt){
@@ -391,6 +392,7 @@ function xView(dt){
   if(gd.on){const u=Math.min(1,gd.t/.4),f=gd.life<2?(Math.sin(clock*18)>0?1:.4):1;gd.g.position.set(gd.x,gd.y,gd.z);gd.g.rotation.y=clock*1.2;gd.g.scale.setScalar(ez(u)*1.25*f)}
   for(const c of ml.list){const t=c.t,u=t<0?0:t<.5?t/.5:t<c.life?1:Math.max(0,1-(t-c.life)/.5);c.m.g.visible=t>=0;c.m.m.position.y=-.9+.9*ez(u)+Math.sin(clock*7+c.x)*.03*u;c.m.m.rotation.y=Math.sin(clock*2+c.z)*.5;c.m.mound.scale.set(1.05*ez(u),.22,1.05*ez(u))}
   pads.forEach(q=>{q.g.visible=GS.has('tramp');q.sq=Math.max(0,q.sq-dt*4.5);q.g.scale.set(1+q.sq*.06,1-q.sq*.45,1+q.sq*.06)});
+  {const t=state==='over'&&GS.has('rain')?.7:0,o=rbw.children[0].material.opacity,n=damp(o,t,1.6,dt);rbw.visible=n>.01;rbw.position.y=innerWidth<innerHeight?-5.5:-2;rbw.children.forEach(m=>m.material.opacity=n)}
   rain.f=damp(rain.f,rain.left>0&&(state==='play'||state==='stop')?1:0,3,dt);rainI.visible=rain.f>.02;rainOv.style.opacity=(.5*rain.f).toFixed(3);wetG.visible=rain.f>.02;wetG.children[0].material.opacity=.3*rain.f;
   if(rain.f>.2){let k=dt*50;while(k>0){if(Math.random()<Math.min(1,k))spawnDrop(rnd(8,-8),.05,rnd(7,-8),rnd(.4,-.4),rnd(1.8,.8),rnd(.4,-.4),water,.28);k--}}
   if(rainI.visible){rainI.material.opacity=.7*rain.f;dum.rotation.set(0,0,.12);dum.scale.set(1,1,1);for(let i=0;i<NR;i++){rain.y[i]-=rain.v[i]*dt;if(rain.y[i]<0)rain.y[i]+=9;dum.position.set(rain.x[i],rain.y[i],rain.z[i]);dum.updateMatrix();rainI.setMatrixAt(i,dum.matrix)}rainI.instanceMatrix.needsUpdate=true}
@@ -513,7 +515,7 @@ function step(dt){
   const kk=190/(1+b.r*.7);b.sv+=(-kk*b.s-5.5*b.sv)*dt;b.s=clamp(b.s+b.sv*dt,-.42,.42);
   if(fx)return;
   if(b.y-b.r<0){b.y=b.r;b.vy=state==='play'?2.1:5;b.vx*=.4;b.vz*=.4;b.sv=-5;
-    if(state==='play'&&!b.drop){b.drop=true;combo=0;if(level>0){level--;say('ぷくっ',b.x,b.y,b.z)}potan();hud()}}
+    if(state==='play'){if(!b.drop){b.drop=true;b.fl=0;combo=0;potan();hud()}else if(++b.fl===2){if(level>0){level--;say('ぷくっ',b.x,b.y,b.z)}potan();hud()}}}
   if(state!=='play')return;
   const d=dist(),u=under(d);
   if(p.mode){p.jt+=dt;if(u<=p.y+REACH||p.jt>(p.mode==='super'?.45:.3))hit(p.mode==='super')}
@@ -582,7 +584,8 @@ function prewarm(){
 /* ---------- そうさ ---------- */
 const show=s=>{state=s;$('#title').hidden=s!=='title';$('#stop').hidden=s!=='stop';$('#over').hidden=true;$('#hud').hidden=s!=='play';$('#sup').hidden=s!=='play';endStick();if(s!=='play')$('#wd').hidden=true};
 function home(){reset();b.y=4;show('title')}
-function play(){audio();reset();show('play')}
+let plays=0;
+function play(){opt.stage=plays++?(Math.random()<.5?'zoo':'rain'):'plain';GS.clear();STG[opt.stage].split(',').forEach(x=>GS.add(x));audio();reset();show('play')}
 $('#start').onclick=$('#again').onclick=play;$('#resume').onclick=()=>{audio();show('play')};$('#pause').onclick=()=>show('stop');$$('[data-home]').forEach(e=>e.onclick=home);
 const cvs=$('#c'),st=$('#st');
 function restSt(){if(state==='play'){st.hidden=false;st.classList.add('rest');st.style.left='88px';st.style.top=(innerHeight-120)+'px';st.firstElementChild.style.transform=''}else st.hidden=true}
@@ -599,7 +602,7 @@ addEventListener('blur',()=>{for(const k in key)key[k]=false;endStick()});
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&state==='play')show('stop')});
 for(const n of['gesturestart','contextmenu','dblclick'])document.addEventListener(n,e=>e.preventDefault(),{passive:false});
 size();home();prewarm();requestAnimationFrame(loop);
-window.__g={p,b,stick,tick,superPress,canSuper,glow,inFin,startEv,E,ct,wind,GS,opt,get score(){return score},pk,gd,ml,rain,pads,get fx(){return fx},get s(){return{state,level,hits,combo,best,time,fx:!!fx,popped:fx?fx.popped:null}},set level(v){level=v;hud()},draw(){R.render(S,cam)}};
+window.__g={prize,rbw,p,b,stick,tick,superPress,canSuper,glow,inFin,startEv,E,ct,wind,GS,opt,get score(){return score},pk,gd,ml,rain,pads,get fx(){return fx},get s(){return{state,level,hits,combo,best,time,fx:!!fx,popped:fx?fx.popped:null}},set level(v){level=v;hud()},draw(){R.render(S,cam)}};
 </script>
 </body>
 </html>
