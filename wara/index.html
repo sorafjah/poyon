@@ -90,7 +90,7 @@ button:focus-visible{outline:4px solid #17324d;outline-offset:3px}
 <section id="title" class="ov">
   <h1 aria-label="わらわらふうせん"><span class="l1"><b>わ</b><b>ら</b><b>わ</b><b>ら</b></span><br><span class="l2"><b>ふ</b><b>う</b><b>せ</b><b>ん</b><svg class="lg" viewBox="0 0 60 80" aria-hidden="true"><path d="M30 76c0-8-6-9-2-16" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round"/><path d="M30 60 25 69h10z" fill="#ff5a4d"/><ellipse cx="30" cy="30" rx="26" ry="29" fill="#ff5a4d"/><ellipse cx="19" cy="17" rx="6" ry="9" fill="#fff" opacity=".7" transform="rotate(25 19 17)"/><circle cx="22" cy="34" r="3.2" fill="#17324d"/><circle cx="38" cy="34" r="3.2" fill="#17324d"/><path d="M24 42q6 7 12 0" fill="none" stroke="#17324d" stroke-width="3" stroke-linecap="round"/><circle cx="15" cy="41" r="4" fill="#ff9aa8" opacity=".8"/><circle cx="45" cy="41" r="4" fill="#ff9aa8" opacity=".8"/></svg></span></h1><p>ぜんぶ われるかな？</p>
   <div class="card">
-    <p>ふうせんが 2こ！ 1こを 4かい うつと ポンッ！<br>いちばん ちいさいのを おとすと なかまを よぶよ</p>
+    <p>1こを 4かい うつと ポンッ！<br>4こ わろう。ほうっておくと ふえるよ</p>
     <div class="set"></div>
     <button class="go" id="start">はじめる</button>
     <a class="go sub" href="../" style="text-align:center;text-decoration:none;line-height:52px">もどる</a>
@@ -404,15 +404,15 @@ function xView(dt){
   if(score!==lastSc){lastSc=score;const e=$('#sc');if(e)e.textContent='とくてん '+score}}
 /* ---------- ゲーム ---------- */
 const MAX=3,NBX=6,G=3.4,TERM=2,REACH=1.95,FLD=8.4,BALL=7,lvR=n=>.5+n*.42;
-const p={x:0,y:0,z:0,vx:0,vz:0,vy:0,face:0,mode:'',jt:0,run:0,sq:0,sv:0,stun:0,tgt:null},b0={};let b=b0;const B=[b0,{},{},{},{},{}];let popped=0;
+const p={x:0,y:0,z:0,vx:0,vz:0,vy:0,face:0,mode:'',jt:0,run:0,sq:0,sv:0,stun:0,tgt:null},b0={};let b=b0;const B=[b0,{},{},{},{},{}];let popped=0,arrT=10;const TARGET=4;
 let state='title',time=0,hits=0,combo=0,best=0,cool=0,joy=0,kind=0,kick=0,fx=null,fl=0,flashR=1;
 const key={},stick={id:null,x:0,y:0,ox:0,oy:0};
 const cIdx=(q=b)=>Math.round(q.level*(COL.length-1)/MAX);
 function reset(){
   Object.assign(p,{x:0,y:0,z:1.6,vx:0,vz:0,vy:0,face:0,mode:'',jt:0,stun:0});
-  popped=0;drops=0;B.forEach((q,i)=>Object.assign(q,{x:[-2.4,2.4][i]??0,y:[5.4,6.8][i]??9,z:[-1,.8][i]??0,vx:0,vy:0,vz:0,r:lvR(0),s:0,sv:0,drop:false,on:i<2,al:1,rot:i*2,wx:0,wz:0,level:0,gb:0,sp:1,esc:false}));b=B[0];p.tgt=null;
+  popped=0;drops=0;arrT=10;B.forEach((q,i)=>Object.assign(q,{x:[-2.4,2.4][i]??0,y:[5.4,6.8][i]??9,z:[-1,.8][i]??0,vx:0,vy:0,vz:0,r:lvR(0),s:0,sv:0,drop:false,on:i<1,al:1,rot:i*2,wx:0,wz:0,level:0,gb:0,hot:false,sp:1,esc:false}));b=B[0];p.tgt=null;
   time=hits=combo=best=cool=joy=kick=0;fx=null;conf.visible=prize.visible=false;flash.visible=false;balsX.forEach(o=>o.m.color.copy(COL[0]));gimReset();hud()}
-function hud(){const al=B.filter(q=>q.on).length;$('#msg').textContent='のこり '+al+' こ';$('#cnt').textContent=combo>1?combo+' れんぞく':'';$('#bar i').style.width=popped/(popped+al)*100+'%'}
+function hud(){const al=B.filter(q=>q.on).length;$('#msg').textContent='あと '+(TARGET-popped)+' こ';$('#cnt').textContent=combo>1?combo+' れんぞく':'';$('#bar i').style.width=popped/TARGET*100+'%'}
 const focusB=()=>{let bs=null,bd=1e9;for(const q of B){if(!q.on)continue;const d=Math.hypot(q.x-p.x,q.z-p.z)+(q.vy>.8&&!q.drop?3:0);if(d<bd){bd=d;bs=q}}return bs||b};
 const v3=new T.Vector3();
 function say(t,x,y,z){v3.set(x,y,z).project(cam);$$('.pop.s').forEach(e=>e.remove());const e=document.createElement('div');e.className='pop s';e.textContent=t;document.body.append(e);
@@ -450,7 +450,7 @@ function stepFx(dt){
     const tg=Math.ceil(f.th/(2*Math.PI)-.001)*2*Math.PI;f.th=damp(f.th,tg,16,dt);
     if(Math.abs(f.th-tg)<.03){fx=null;p.mode='';p.vx=p.vz=p.vy=0}}}
 function hit(sup){
-  hits++;combo++;best=Math.max(best,combo);cool=.45;p.mode='';p.vy=Math.min(p.vy,1);
+  b.hot=true;hits++;combo++;best=Math.max(best,combo);cool=.45;p.mode='';p.vy=Math.min(p.vy,1);
   if(b.level>=MAX){pop();return}
   b.drop=false;b.sv=sup?-9:-6.5;
   b.level++;b.vy=Math.sqrt(2*G*(sup?4.6:3.2));b.wx*=.3;b.wz*=.3;
@@ -460,10 +460,10 @@ function hit(sup){
   b.vx=(tx-b.x)/3.2;b.vz=(tz-b.z)/3.2;
   poyon(combo,sup);say(sup?'スーパーポヨーン！':b.level>=3?'ポヨヨーン！':'ポヨン！',b.x,b.y,b.z);hud()}
 function escapeB(){b.esc=true;combo=0;tone(700,200,.5,.25);say('にげた〜！',b.x,b.y,b.z);hud()}
-function bringFriends(){let n=0,d=0;for(const q of B){if(n>=1||B.filter(q=>q.on).length>=3)break;if(q.on)continue;n++;d++;
-  Object.assign(q,{x:rnd(6)-3,y:9,z:rnd(5)-2.5,vx:0,vy:0,vz:0,r:lvR(0),s:0,sv:0,drop:false,on:true,al:1,rot:rnd(6),wx:0,wz:0,level:0,gb:0,esc:false,sp:-.45*d})}
+function bringFriends(){let n=0,d=0;for(const q of B){if(n>=1||B.filter(q=>q.on).length>=Math.min(3,TARGET-popped))break;if(q.on)continue;n++;d++;
+  Object.assign(q,{x:rnd(6)-3,y:9,z:rnd(5)-2.5,vx:0,vy:0,vz:0,r:lvR(0),s:0,sv:0,drop:false,on:true,al:1,rot:rnd(6),wx:0,wz:0,level:0,gb:0,hot:false,esc:false,sp:-.45*d})}
   hud()}
-function respawnB(){const a=rnd(6.28),rr=rnd(3);bringFriends();b.esc=false;b.gb=0;b.sp=-.1;b.x=Math.cos(a)*rr;b.z=Math.sin(a)*rr;b.y=8;b.vx=b.vy=b.vz=0;b.wx=b.wz=0;b.drop=false;b.sv=-6}
+function respawnB(){const a=rnd(6.28),rr=rnd(3);bringFriends();b.esc=false;b.gb=0;b.hot=false;b.sp=-.1;b.x=Math.cos(a)*rr;b.z=Math.sin(a)*rr;b.y=8;b.vx=b.vy=b.vz=0;b.wx=b.wz=0;b.drop=false;b.sv=-6}
 function step(dt){
   if(prizeT>0&&(prizeT-=dt)<=0&&state==='play'){prize.visible=conf.visible=false}
   gimStep(dt);p.stun-=dt;
@@ -484,7 +484,7 @@ function step(dt){
     if(joy>0){joy-=dt;if(p.y===0)p.vy=5}}
   p.sv+=(-190*p.sq-13*p.sv)*dt;p.sq+=p.sv*dt;cool-=dt;
   if(p.mode&&p.mode!=='fin'&&(!p.tgt||!p.tgt.on))p.mode='';
-  if(state==='play'&&!fx)time+=dt;
+  if(state==='play'&&!fx){time+=dt;if((arrT-=dt)<=0){arrT=15;bringFriends()}}
   for(const q of B)if(q.on){b=q;stepB(dt)}
   b=focusB()}
 function stepB(dt){
@@ -497,7 +497,7 @@ function stepB(dt){
   const br=Math.hypot(b.x,b.z);if(br>BALL){const nx=b.x/br,nz=b.z/br;b.x=nx*BALL;b.z=nz*BALL;let vo=b.vx*nx+b.vz*nz;if(vo>0){b.vx-=1.6*vo*nx;b.vz-=1.6*vo*nz}vo=b.wx*nx+b.wz*nz;if(vo>0){b.wx-=vo*nx;b.wz-=vo*nz}}
   const kk=190/(1+b.r*.7);b.sv+=(-kk*b.s-5.5*b.sv)*dt;b.s=clamp(b.s+b.sv*dt,-.42,.42);
   if(fx)return;
-  if(b.y-b.r<0){b.y=b.r;b.vy=state==='play'?2.1:5;if(state==='play'&&b.level===0&&!fx&&!b.esc){b.gb=(b.gb||0)+1;if(b.gb>=1&&b.gb<2)tone(880,880,.07,.12);if(b.gb>=2)escapeB()}b.vx*=.4;b.vz*=.4;b.sv=-5;
+  if(b.y-b.r<0){b.y=b.r;b.vy=state==='play'?2.1:5;if(state==='play'&&b.level===0&&b.hot&&!fx&&!b.esc){b.gb=(b.gb||0)+1;if(b.gb>=1&&b.gb<2)tone(880,880,.07,.12);if(b.gb>=2)escapeB()}b.vx*=.4;b.vz*=.4;b.sv=-5;
     if(state==='play'){if(!b.drop){b.drop=true;b.fl=0;combo=0;potan();hud()}else if(++b.fl===2){if(b.level>0){b.level--;say('ぷしゅ〜',b.x,b.y,b.z)}potan();hud()}}}
   if(state!=='play')return;
   if(b.level>0)b.gb=0;
@@ -512,7 +512,8 @@ function pop(dx=0,dy=0,dz=0){
   popped++;
   score+=100;b.on=false;kind=Math.floor(rnd(3));burst(b.x,b.y,b.z,b.r,kind,dx*7,dy*7,dz*7);
   flashR=b.r;flash.position.set(b.x,b.y,b.z);flash.visible=true;fl=0;kick=1;
-  ponn();say('ポンッ♪',b.x,b.y,b.z);if(B.some(q=>q.on)){prizeT=3.5;hud();return}
+  ponn();say('ポンッ♪',b.x,b.y,b.z);if(popped<TARGET){prizeT=3.5;if(!B.some(q=>q.on))bringFriends();hud();return}
+  B.forEach(q=>{q.on=false});
   joy=2.6;state='over';gimClear();
   $('#hud').hidden=$('#sup').hidden=true;
   $('#rt').textContent=KIND[kind][0];$('#r1').textContent=hits;$('#r2').textContent=best;$('#r3').textContent=Math.round(time);$('#r4').textContent=score;
