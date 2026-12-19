@@ -103,7 +103,7 @@ button:focus-visible{outline:4px solid #17324d;outline-offset:3px}
 <section id="over" class="ov" hidden>
   <div class="card"><h2 id="rt"></h2>
   <div class="res"><div><b id="r1"></b><span>うった かず</span></div><div><b id="r2"></b><span>つづいた かず</span></div><div><b id="r3"></b><span>びょう</span></div><div><b id="r4"></b><span>とくてん</span></div></div>
-  <button class="go" id="again">もういちど</button><button class="go sub" data-home>さいしょの がめん</button></div>
+  <button class="go" id="again">つぎへ</button><button class="go sub" data-home>さいしょの がめん</button></div>
 </section>
 <script type="module">
 import * as T from 'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js';
@@ -111,7 +111,7 @@ const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const rnd=(a=1,b=0)=>b+Math.random()*(a-b),clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),damp=(a,b,k,dt)=>a+(b-a)*(1-Math.exp(-k*dt));
 /* ---------- せってい ---------- */
 const DEF=[['speed','はやさ',[['slow','ゆっくり'],['mid','ふつう'],['fast','はやい']]],['jump','ジャンプ',[['btn','ボタン'],['auto','じどう']]],['snd','おと',[['on','あり'],['off','なし']]],['stage','ステージ',[['plain','ひろば','じゃまものも ボーナスも なし。まずは これ！'],['treasure','たからさがし','コイン・ほし・トランポリン・ゴールドふうせんで とくてんを ふやそう'],['rain','あめのひ','あめで ゆかが つるつる。みずたまりと かぜも ふくよ'],['zoo','どうぶつえん','とり・いぬ・ねこが おじゃましに くるよ'],['mole','もぐらのはたけ','もぐらが でてくる！ トランポリンで とびこえよう'],['fest','おおさわぎ','ぜんぶ のせ！ にぎやかで たいへん']],2]];
-const STG={plain:'bird',zoo:'bird,dog,cat,mole',rain:'drizzle,puddle,wind'};
+const STG={plain:'bird',zoo:'bird,dog,cat,mole',rain:'shower,puddle,wind'};
 let opt={speed:'mid',jump:'btn',snd:'on',stage:'plain'};
 try{const o=JSON.parse(localStorage.getItem('poyonOpt')||'{}');for(const[k,,v,m]of DEF){if(m){if(typeof o[k]==='string')opt[k]=o[k].split(',').filter(x=>v.some(y=>y[0]===x)).join(',')}else if(v.some(x=>x[0]===o[k]))opt[k]=o[k]}}catch{}
 const GS=new Set((STG[opt.stage]||'').split(',').filter(Boolean));
@@ -382,7 +382,7 @@ function xStep(dt){
       if(gd.life<=0){gd.on=false;gd.g.visible=false;gd.wait=rnd(18,11)}
       else if(Math.hypot(gd.x-p.x,gd.z-p.z)<1.3&&Math.abs(cen-gd.y)<1.4){gd.on=false;gd.g.visible=false;gd.wait=rnd(18,11);addScore(50,'ゴールド +50');[0,4,7,12].forEach((k,i)=>tone(note(k+5),note(k+5)*1.01,.3,.2,'triangle',i*.07));for(let k=0;k<16;k++)spawnDrop(gd.x,gd.y,gd.z,rnd(4,-4),rnd(4,0),rnd(4,-4),goldC,.9)}}}
   ml.list=ml.list.filter(c=>{c.t+=dt;if(c.t>c.life+.5){c.m.g.visible=false;return false}return true});
-  if(rain.left>0)rain.left-=dt;
+  if(GS.has('shower')&&state==='play'&&rain.left<=0){rain.sun-=dt;if(rain.sun<=0){rain.left=rnd(11,7);rain.sun=rnd(9,6)}}if(rain.left>0)rain.left-=dt;
   const sl=isSlip(),sp=Math.hypot(p.vx,p.vz);
   if(sl&&Math.random()<dt*(rain.left>0&&!inPud(p.x,p.z)?16:44))spawnDrop(p.x-p.vx*.04+rnd(.3,-.3),.12,p.z-p.vz*.04+rnd(.3,-.3),-p.vx*.25+rnd(1,-1),rnd(3.4,1.6),-p.vz*.25+rnd(1,-1),water);
   if(sl&&!wasSlip&&sp>2.4)tone(1000,520,.16,.12,'triangle');wasSlip=sl}
@@ -462,7 +462,7 @@ const open=()=>b.r<RR*.9;
 function simY(vy0,tf){let y=b.y,vy=vy0,t=0;while(t<tf-1e-6){y+=vy/60;vy=Math.max(vy-G/60,-TERM);t+=1/60;if(y<b.r*.8)return[-9,0]}return[y,vy]}
 function assist(ax,az,force){
   const dx=GX-b.x,dz=GZ-b.z,dg=Math.hypot(dx,dz);if(dg<.5&&!force)return false;
-  const cs=(ax*dx+az*dz)/Math.max(dg,.01);if(cs<.5&&!force)return false;
+  const cs=(ax*dx+az*dz)/Math.max(dg,.01);if(cs<.7&&!force)return false;
   const sg=(ax*dz-az*dx)>0?-1:1,e=force?0:sg*(1-cs)*1.3,tx=GX-dz/dg*e-b.x,tz=GZ+dx/dg*e-b.z,dist=Math.hypot(tx,tz);
   for(const tf of[2.2,2.6,3,3.4,3.8,4.3]){
     if(dist/tf>(force?9:4.6))continue;
@@ -478,7 +478,7 @@ function hit(sup){
   const sp=Math.hypot(p.vx,p.vz);let vx=ax*2.2+p.vx*.25,vz=az*2.2+p.vz*.25;if(sp<.5&&dl<.15){vx*=.5;vz*=.5}
   let tx=b.x+vx*3.2,tz=b.z+vz*3.2,d=Math.hypot(tx,tz);if(d>6.4){tx*=6.4/d;tz*=6.4/d}
   b.vx=(tx-b.x)/3.2;b.vz=(tz-b.z)/3.2;
-  const as=level>=OPENLV&&assist(ax,az,level>=MAX);b.guide=as&&level>=MAX;if(b.guide){b.wx=b.wz=0}
+  const as=level>=OPENLV&&assist(ax,az,false);b.guide=as;if(b.guide){b.wx=b.wz=0}
   poyon(combo,sup);say(as?'ねらえ！':sup?'スーパーポヨーン！':level>=3?'ポヨーン！':'ポヨン！',b.x,b.y,b.z);hud()}
 function goal(){
   b.guide=false;
@@ -510,9 +510,10 @@ function step(dt){
   if(!fx){b.vy=Math.max(b.vy-G*bt,-TERM);b.x+=(b.vx+b.wx)*bt;b.z+=(b.vz+b.wz)*bt;b.y+=b.vy*bt}
   b.wx*=Math.exp(-1.2*dt);b.wz*=Math.exp(-1.2*dt);b.rot+=dt;
   const br=Math.hypot(b.x,b.z);if(br>BALL){const nx=b.x/br,nz=b.z/br;b.x=nx*BALL;b.z=nz*BALL;let vo=b.vx*nx+b.vz*nz;if(vo>0){b.vx-=1.6*vo*nx;b.vz-=1.6*vo*nz}vo=b.wx*nx+b.wz*nz;if(vo>0){b.wx-=vo*nx;b.wz-=vo*nz}}
-  if(state==='play'&&py>GY&&b.y<=GY&&b.vy<0){const dx=b.x-GX,dz=b.z-GZ,dd=Math.hypot(dx,dz);
-    if(open()&&dd<RR-b.r+.05){goal();return}
-    if(dd<RR+b.r*.6){b.guide=false;b.y=GY+.02;b.vy=2.4;if(dd>.01){b.vx+=dx/dd*1.2;b.vz+=dz/dd*1.2}b.wx=b.wz=0;b.sv=-6;tone(420,300,.1,.3,'triangle');say(open()?'おしい！':'コン！',b.x,b.y,b.z)}}
+  if(b.ing&&state==='play'){b.x=damp(b.x,GX,7,dt);b.z=damp(b.z,GZ,7,dt);b.vy=-1.7;if(b.y<GY-1.4){b.ing=0;goal();return}}
+  if(state==='play'&&!b.ing&&py>GY&&b.y<=GY&&b.vy<0){const dx=b.x-GX,dz=b.z-GZ,dd=Math.hypot(dx,dz);
+    if(open()&&dd<RR-b.r+.05){b.ing=1;b.guide=true;b.vx=b.vz=b.wx=b.wz=0;tone(300,760,.18,.25,'triangle');say('はいった！',b.x,b.y+.6,b.z)}
+    else if(dd<RR+b.r*.6){b.guide=false;b.y=GY+.02;b.vy=2.4;if(dd>.01){b.vx+=dx/dd*1.2;b.vz+=dz/dd*1.2}b.wx=b.wz=0;b.sv=-6;tone(420,300,.1,.3,'triangle');say(open()?'おしい！':'コン！',b.x,b.y,b.z)}}
   const kk=190/(1+b.r*.7);b.sv+=(-kk*b.s-5.5*b.sv)*dt;b.s=clamp(b.s+b.sv*dt,-.42,.42);
   if(fx)return;
   if(b.y-b.r<0){b.y=b.r;b.vy=state==='play'?2.1:5;b.vx*=.4;b.vz*=.4;b.sv=-5;
@@ -603,7 +604,7 @@ setInterval(()=>{if(!(ac&&state==='play'&&opt.snd!=='off'&&!document.hidden)){bg
     if(bgI%4===0)bgN(nf(SONG.bass[(bgI/4|0)%SONG.bass.length]),bgT,sp*3.4,.09,'triangle');
     if(bgI%2===1)bgN(2200,bgT,.04,.008,'square');bgT+=sp;bgI++}},50);
 let plays=0;
-function play(){opt.stage=plays===0?'plain':plays===1?(Math.random()<.5?'zoo':'rain'):(opt.stage==='zoo'?'rain':'zoo');plays++;GS.clear();STG[opt.stage].split(',').forEach(x=>GS.add(x));audio();reset();show('play')}
+function play(){opt.stage=plays===0?'plain':plays===1?(Math.random()<.5?'zoo':'rain'):(opt.stage==='zoo'?'rain':'zoo');plays++;GS.clear();STG[opt.stage].split(',').forEach(x=>GS.add(x));rain.sun=1.5;b.ing=0;audio();reset();show('play')}
 $('#start').onclick=$('#again').onclick=play;$('#resume').onclick=()=>{audio();show('play')};$('#pause').onclick=()=>show('stop');$$('[data-home]').forEach(e=>e.onclick=home);
 const cvs=$('#c'),st=$('#st');
 function restSt(){if(state==='play'){st.hidden=false;st.classList.add('rest');st.style.left='88px';st.style.top=(innerHeight-120)+'px';st.firstElementChild.style.transform=''}else st.hidden=true}

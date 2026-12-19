@@ -90,7 +90,7 @@ button:focus-visible{outline:4px solid #17324d;outline-offset:3px}
 <section id="title" class="ov">
   <h1 aria-label="わらわらふうせん"><span class="l1"><b>わ</b><b>ら</b><b>わ</b><b>ら</b></span><br><span class="l2"><b>ふ</b><b>う</b><b>せ</b><b>ん</b><svg class="lg" viewBox="0 0 60 80" aria-hidden="true"><path d="M30 76c0-8-6-9-2-16" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round"/><path d="M30 60 25 69h10z" fill="#ff5a4d"/><ellipse cx="30" cy="30" rx="26" ry="29" fill="#ff5a4d"/><ellipse cx="19" cy="17" rx="6" ry="9" fill="#fff" opacity=".7" transform="rotate(25 19 17)"/><circle cx="22" cy="34" r="3.2" fill="#17324d"/><circle cx="38" cy="34" r="3.2" fill="#17324d"/><path d="M24 42q6 7 12 0" fill="none" stroke="#17324d" stroke-width="3" stroke-linecap="round"/><circle cx="15" cy="41" r="4" fill="#ff9aa8" opacity=".8"/><circle cx="45" cy="41" r="4" fill="#ff9aa8" opacity=".8"/></svg></span></h1><p>ぜんぶ われるかな？</p>
   <div class="card">
-    <p>ふうせんが 2こ！ 1こを 4かい うつと ポンッ！<br>2かい おとすと ふえるよ</p>
+    <p>ふうせんが 2こ！ 1こを 4かい うつと ポンッ！<br>いちばん ちいさいのを おとすと なかまを よぶよ</p>
     <div class="set"></div>
     <button class="go" id="start">はじめる</button>
     <a class="go sub" href="../" style="text-align:center;text-decoration:none;line-height:52px">もどる</a>
@@ -103,7 +103,7 @@ button:focus-visible{outline:4px solid #17324d;outline-offset:3px}
 <section id="over" class="ov" hidden>
   <div class="card"><h2 id="rt"></h2>
   <div class="res"><div><b id="r1"></b><span>うった かず</span></div><div><b id="r2"></b><span>つづいた かず</span></div><div><b id="r3"></b><span>びょう</span></div><div><b id="r4"></b><span>とくてん</span></div></div>
-  <button class="go" id="again">もういちど</button><button class="go sub" data-home>さいしょの がめん</button></div>
+  <button class="go" id="again">つぎへ</button><button class="go sub" data-home>さいしょの がめん</button></div>
 </section>
 <script type="module">
 import * as T from 'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js';
@@ -111,7 +111,7 @@ const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const rnd=(a=1,b=0)=>b+Math.random()*(a-b),clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),damp=(a,b,k,dt)=>a+(b-a)*(1-Math.exp(-k*dt));
 /* ---------- せってい ---------- */
 const DEF=[['speed','はやさ',[['slow','ゆっくり'],['mid','ふつう'],['fast','はやい']]],['jump','ジャンプ',[['btn','ボタン'],['auto','じどう']]],['snd','おと',[['on','あり'],['off','なし']]],['stage','ステージ',[['plain','ひろば','じゃまものも ボーナスも なし。まずは これ！'],['treasure','たからさがし','コイン・ほし・トランポリン・ゴールドふうせんで とくてんを ふやそう'],['rain','あめのひ','あめで ゆかが つるつる。みずたまりと かぜも ふくよ'],['zoo','どうぶつえん','とり・いぬ・ねこが おじゃましに くるよ'],['mole','もぐらのはたけ','もぐらが でてくる！ トランポリンで とびこえよう'],['fest','おおさわぎ','ぜんぶ のせ！ にぎやかで たいへん']],2]];
-const STG={plain:'bird',zoo:'bird,dog,cat,mole',rain:'drizzle,puddle,wind'};
+const STG={plain:'bird',zoo:'bird,dog,cat,mole',rain:'shower,puddle,wind'};
 let opt={speed:'mid',jump:'btn',snd:'on',stage:'plain'};
 try{const o=JSON.parse(localStorage.getItem('poyonOpt')||'{}');for(const[k,,v,m]of DEF){if(m){if(typeof o[k]==='string')opt[k]=o[k].split(',').filter(x=>v.some(y=>y[0]===x)).join(',')}else if(v.some(x=>x[0]===o[k]))opt[k]=o[k]}}catch{}
 const GS=new Set((STG[opt.stage]||'').split(',').filter(Boolean));
@@ -384,7 +384,7 @@ function xStep(dt){
       if(gd.life<=0){gd.on=false;gd.g.visible=false;gd.wait=rnd(18,11)}
       else if(Math.hypot(gd.x-p.x,gd.z-p.z)<1.3&&Math.abs(cen-gd.y)<1.4){gd.on=false;gd.g.visible=false;gd.wait=rnd(18,11);addScore(50,'ゴールド +50');[0,4,7,12].forEach((k,i)=>tone(note(k+5),note(k+5)*1.01,.3,.2,'triangle',i*.07));for(let k=0;k<16;k++)spawnDrop(gd.x,gd.y,gd.z,rnd(4,-4),rnd(4,0),rnd(4,-4),goldC,.9)}}}
   ml.list=ml.list.filter(c=>{c.t+=dt;if(c.t>c.life+.5){c.m.g.visible=false;return false}return true});
-  if(rain.left>0)rain.left-=dt;
+  if(GS.has('shower')&&state==='play'&&rain.left<=0){rain.sun-=dt;if(rain.sun<=0){rain.left=rnd(11,7);rain.sun=rnd(9,6)}}if(rain.left>0)rain.left-=dt;
   const sl=isSlip(),sp=Math.hypot(p.vx,p.vz);
   if(sl&&Math.random()<dt*(rain.left>0&&!inPud(p.x,p.z)?16:44))spawnDrop(p.x-p.vx*.04+rnd(.3,-.3),.12,p.z-p.vz*.04+rnd(.3,-.3),-p.vx*.25+rnd(1,-1),rnd(3.4,1.6),-p.vz*.25+rnd(1,-1),water);
   if(sl&&!wasSlip&&sp>2.4)tone(1000,520,.16,.12,'triangle');wasSlip=sl}
@@ -497,8 +497,8 @@ function stepB(dt){
   const br=Math.hypot(b.x,b.z);if(br>BALL){const nx=b.x/br,nz=b.z/br;b.x=nx*BALL;b.z=nz*BALL;let vo=b.vx*nx+b.vz*nz;if(vo>0){b.vx-=1.6*vo*nx;b.vz-=1.6*vo*nz}vo=b.wx*nx+b.wz*nz;if(vo>0){b.wx-=vo*nx;b.wz-=vo*nz}}
   const kk=190/(1+b.r*.7);b.sv+=(-kk*b.s-5.5*b.sv)*dt;b.s=clamp(b.s+b.sv*dt,-.42,.42);
   if(fx)return;
-  if(b.y-b.r<0){b.y=b.r;b.vy=state==='play'?2.1:5;if(state==='play'&&b.level===0&&!fx&&!b.esc){b.gb=(b.gb||0)+1;if(b.gb>=6&&b.gb<8)tone(880,880,.07,.12);if(b.gb>=8)escapeB()}b.vx*=.4;b.vz*=.4;b.sv=-5;
-    if(state==='play'){if(!b.drop){b.drop=true;b.fl=0;combo=0;potan();if(++drops%2===0)bringFriends();hud()}else if(++b.fl===2){if(b.level>0){b.level--;say('ぷしゅ〜',b.x,b.y,b.z)}potan();hud()}}}
+  if(b.y-b.r<0){b.y=b.r;b.vy=state==='play'?2.1:5;if(state==='play'&&b.level===0&&!fx&&!b.esc){b.gb=(b.gb||0)+1;if(b.gb>=1&&b.gb<2)tone(880,880,.07,.12);if(b.gb>=2)escapeB()}b.vx*=.4;b.vz*=.4;b.sv=-5;
+    if(state==='play'){if(!b.drop){b.drop=true;b.fl=0;combo=0;potan();hud()}else if(++b.fl===2){if(b.level>0){b.level--;say('ぷしゅ〜',b.x,b.y,b.z)}potan();hud()}}}
   if(state!=='play')return;
   if(b.level>0)b.gb=0;
   const d=dist(),u=under(d);
@@ -531,7 +531,7 @@ function view(dt){
   const near=b.on&&state==='play'&&dist()<catchR()+1.2&&(b.vy<0||b.drop),up=slip?2.1:p.mode||joy>0||cool>.15?2.85:near?2.3:.35;
   arms.forEach((a,i)=>{const s=i?1:-1,u=fx?(i?2.9:.3):up;a.rotation.z=damp(a.rotation.z,s*u,16,dt);a.rotation.x=fx?0:Math.sin(p.run+i*Math.PI)*.8*sp*(u<1?1:0)});
   pSh.position.set(p.x,.03,p.z);pSh.scale.setScalar(Math.max(.25,.75-p.y*.1));pSh.material.opacity=.7;
-  B.forEach((q,i)=>{const o=balsX[i];const sp=q.sp===undefined?1:q.sp,ek=sp>=1?1:sp<=0?.001:(1+2.7*Math.pow(sp-1,3)+1.7*Math.pow(sp-1,2));o.g.visible=o.sh.visible=q.on&&sp>0;const sk=(q.gb||0)>=6&&!q.esc&&q.on?.04*q.r*(1+((q.gb||0)-5)/2):0;o.g.position.set(q.x+Math.sin(clock*47+i)*sk*.4,q.y+Math.sin(clock*39+i)*sk*.3,q.z);o.g.scale.set(q.r*(1-q.s*.5)*ek,q.r*(1+q.s)*ek,q.r*(1-q.s*.5)*ek);o.inn.rotation.set(.35+Math.sin(q.rot*1.1)*.3,q.rot*.4,Math.sin(q.rot*.9)*.4);o.m.color.lerp(COL[cIdx(q)],1-Math.exp(-7*dt));o.m.emissive.copy(o.m.color);
+  B.forEach((q,i)=>{const o=balsX[i];const sp=q.sp===undefined?1:q.sp,ek=sp>=1?1:sp<=0?.001:(1+2.7*Math.pow(sp-1,3)+1.7*Math.pow(sp-1,2));o.g.visible=o.sh.visible=q.on&&sp>0;const sk=(q.gb||0)>=1&&!q.esc&&q.on?.04*q.r*(1+((q.gb||0))/1.5):0;o.g.position.set(q.x+Math.sin(clock*47+i)*sk*.4,q.y+Math.sin(clock*39+i)*sk*.3,q.z);o.g.scale.set(q.r*(1-q.s*.5)*ek,q.r*(1+q.s)*ek,q.r*(1-q.s*.5)*ek);o.inn.rotation.set(.35+Math.sin(q.rot*1.1)*.3,q.rot*.4,Math.sin(q.rot*.9)*.4);o.m.color.lerp(COL[cIdx(q)],1-Math.exp(-7*dt));o.m.emissive.copy(o.m.color);
     const hh=Math.max(0,q.y-q.r);o.sd.visible=q.on&&sp>0;o.sd.position.set(q.x,.02,q.z);o.sd.scale.setScalar(q.r*(1.05+hh*.03));o.sd.material.opacity=clamp(.55-hh*.04,.2,.42)});
   $('#sup').classList.toggle('on',glow());
   gimView(dt);
@@ -586,7 +586,7 @@ setInterval(()=>{if(!(ac&&state==='play'&&opt.snd!=='off'&&!document.hidden)){bg
     if(bgI%4===0)bgN(nf(SONG.bass[(bgI/4|0)%SONG.bass.length]),bgT,sp*3.4,.09,'triangle');
     if(bgI%2===1)bgN(2200,bgT,.04,.008,'square');bgT+=sp;bgI++}},50);
 let plays=0;
-function play(){opt.stage=plays===0?'plain':plays===1?(Math.random()<.5?'zoo':'rain'):(opt.stage==='zoo'?'rain':'zoo');plays++;GS.clear();STG[opt.stage].split(',').forEach(x=>GS.add(x));audio();reset();show('play')}
+function play(){opt.stage=plays===0?'plain':plays===1?(Math.random()<.5?'zoo':'rain'):(opt.stage==='zoo'?'rain':'zoo');plays++;GS.clear();STG[opt.stage].split(',').forEach(x=>GS.add(x));rain.sun=1.5;b.ing=0;audio();reset();show('play')}
 $('#start').onclick=$('#again').onclick=play;$('#resume').onclick=()=>{audio();show('play')};$('#pause').onclick=()=>show('stop');$$('[data-home]').forEach(e=>e.onclick=home);
 const cvs=$('#c'),st=$('#st');
 function restSt(){if(state==='play'){st.hidden=false;st.classList.add('rest');st.style.left='88px';st.style.top=(innerHeight-120)+'px';st.firstElementChild.style.transform=''}else st.hidden=true}

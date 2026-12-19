@@ -103,7 +103,7 @@ button:focus-visible{outline:4px solid #17324d;outline-offset:3px}
 <section id="over" class="ov" hidden>
   <div class="card"><h2 id="rt"></h2>
   <div class="res"><div><b id="r1"></b><span>うった かず</span></div><div><b id="r2"></b><span>つづいた かず</span></div><div><b id="r3"></b><span>びょう</span></div><div><b id="r4"></b><span>とくてん</span></div></div>
-  <button class="go" id="again">もういちど</button><button class="go sub" data-home>さいしょの がめん</button></div>
+  <button class="go" id="again">つぎへ</button><button class="go sub" data-home>さいしょの がめん</button></div>
 </section>
 <script type="module">
 import * as T from 'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js';
@@ -111,7 +111,7 @@ const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const rnd=(a=1,b=0)=>b+Math.random()*(a-b),clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),damp=(a,b,k,dt)=>a+(b-a)*(1-Math.exp(-k*dt));
 /* ---------- せってい ---------- */
 const DEF=[['speed','はやさ',[['slow','ゆっくり'],['mid','ふつう'],['fast','はやい']]],['jump','ジャンプ',[['btn','ボタン'],['auto','じどう']]],['snd','おと',[['on','あり'],['off','なし']]],['stage','ステージ',[['plain','ひろば','じゃまものも ボーナスも なし。まずは これ！'],['treasure','たからさがし','コイン・ほし・トランポリン・ゴールドふうせんで とくてんを ふやそう'],['rain','あめのひ','あめで ゆかが つるつる。みずたまりと かぜも ふくよ'],['zoo','どうぶつえん','とり・いぬ・ねこが おじゃましに くるよ'],['mole','もぐらのはたけ','もぐらが でてくる！ トランポリンで とびこえよう'],['fest','おおさわぎ','ぜんぶ のせ！ にぎやかで たいへん']],2]];
-const STG={plain:'bird',zoo:'bird,dog,cat,mole',rain:'drizzle,puddle,wind'};
+const STG={plain:'bird',zoo:'bird,dog,cat,mole',rain:'shower,puddle,wind'};
 let opt={speed:'mid',jump:'btn',snd:'on',stage:'plain'};
 try{const o=JSON.parse(localStorage.getItem('poyonOpt')||'{}');for(const[k,,v,m]of DEF){if(m){if(typeof o[k]==='string')opt[k]=o[k].split(',').filter(x=>v.some(y=>y[0]===x)).join(',')}else if(v.some(x=>x[0]===o[k]))opt[k]=o[k]}}catch{}
 const GS=new Set((STG[opt.stage]||'').split(',').filter(Boolean));
@@ -382,7 +382,7 @@ function xStep(dt){
       if(gd.life<=0){gd.on=false;gd.g.visible=false;gd.wait=rnd(18,11)}
       else if(Math.hypot(gd.x-p.x,gd.z-p.z)<1.3&&Math.abs(cen-gd.y)<1.4){gd.on=false;gd.g.visible=false;gd.wait=rnd(18,11);addScore(50,'ゴールド +50');[0,4,7,12].forEach((k,i)=>tone(note(k+5),note(k+5)*1.01,.3,.2,'triangle',i*.07));for(let k=0;k<16;k++)spawnDrop(gd.x,gd.y,gd.z,rnd(4,-4),rnd(4,0),rnd(4,-4),goldC,.9)}}}
   ml.list=ml.list.filter(c=>{c.t+=dt;if(c.t>c.life+.5){c.m.g.visible=false;return false}return true});
-  if(rain.left>0)rain.left-=dt;
+  if(GS.has('shower')&&state==='play'&&rain.left<=0){rain.sun-=dt;if(rain.sun<=0){rain.left=rnd(11,7);rain.sun=rnd(9,6)}}if(rain.left>0)rain.left-=dt;
   const sl=isSlip(),sp=Math.hypot(p.vx,p.vz);
   if(sl&&Math.random()<dt*(rain.left>0&&!inPud(p.x,p.z)?16:44))spawnDrop(p.x-p.vx*.04+rnd(.3,-.3),.12,p.z-p.vz*.04+rnd(.3,-.3),-p.vx*.25+rnd(1,-1),rnd(3.4,1.6),-p.vz*.25+rnd(1,-1),water);
   if(sl&&!wasSlip&&sp>2.4)tone(1000,520,.16,.12,'triangle');wasSlip=sl}
@@ -575,7 +575,7 @@ setInterval(()=>{if(!(ac&&state==='play'&&opt.snd!=='off'&&!document.hidden)){bg
     if(bgI%4===0)bgN(nf(SONG.bass[(bgI/4|0)%SONG.bass.length]),bgT,sp*3.4,.09,'triangle');
     if(bgI%2===1)bgN(2200,bgT,.04,.008,'square');bgT+=sp;bgI++}},50);
 let plays=0;
-function play(){opt.stage=plays===0?'plain':plays===1?(Math.random()<.5?'zoo':'rain'):(opt.stage==='zoo'?'rain':'zoo');plays++;GS.clear();STG[opt.stage].split(',').forEach(x=>GS.add(x));audio();reset();show('play')}
+function play(){opt.stage=plays===0?'plain':plays===1?(Math.random()<.5?'zoo':'rain'):(opt.stage==='zoo'?'rain':'zoo');plays++;GS.clear();STG[opt.stage].split(',').forEach(x=>GS.add(x));rain.sun=1.5;b.ing=0;audio();reset();show('play')}
 $('#start').onclick=$('#again').onclick=play;$('#resume').onclick=()=>{audio();show('play')};$('#pause').onclick=()=>show('stop');$$('[data-home]').forEach(e=>e.onclick=home);
 const cvs=$('#c'),st=$('#st');
 function restSt(){if(state==='play'){st.hidden=false;st.classList.add('rest');st.style.left='88px';st.style.top=(innerHeight-120)+'px';st.firstElementChild.style.transform=''}else st.hidden=true}
