@@ -331,7 +331,7 @@ const gd={g:mkX(),on:false,t:0,wait:10,life:0,a:0,r:4,x:0,y:3,z:0};
  mesh(new T.ConeGeometry(.12,.2,8),gm,0,-.74,0,gd.g).rotation.x=Math.PI;
  mesh(new T.CylinderGeometry(.015,.015,.9,5),L(0xffffff),0,-1.2,0,gd.g)}
 /* トランポリン */
-const pads=[0,1].map(()=>{const g=mkX();mesh(new T.CylinderGeometry(1.2,1.25,.22,32),L(0xff6fa8),0,.11,0,g);mesh(new T.CylinderGeometry(1,1,.05,32),L(0xffc2dc),0,.245,0,g);mesh(new T.TorusGeometry(.62,.07,8,32).rotateX(Math.PI/2),L(0xffffff),0,.28,0,g);g.visible=true;return{g,x:0,z:0,r:1.15,sq:0}});
+const pads=[0,1].map(()=>{const g=mkX();mesh(new T.CylinderGeometry(1.2,1.25,.07,32),L(0xff6fa8),0,.035,0,g);mesh(new T.CylinderGeometry(1,1,.02,32),L(0xffc2dc),0,.08,0,g);mesh(new T.TorusGeometry(.62,.035,8,32).rotateX(Math.PI/2),L(0xffffff),0,.095,0,g);g.visible=false;return{g,x:0,z:0,r:1.15,sq:0,on:false,k:0,tm:3}});
 /* もぐら */
 function mkMole(){const g=mkX(),B=L(0x7a6558),P=L(0xff9db0);
  mesh(new T.CircleGeometry(.85,24).rotateX(-Math.PI/2),L(0x3b2a20),0,.03,0,g);
@@ -353,8 +353,8 @@ function spawnDrop(x,y,z,vx,vy,vz,col,l=.7){const i=drN++%NDR,d=dr[i];Object.ass
 /* ---------- ロジック ---------- */
 const pocket=()=>{const q=rnd(6.28),d=rnd(7.2,1.5)};
 function freeSpot(minP,cx,cz,dMax,dMin){let x,z,k=0;do{const q=rnd(6.28),d=rnd(dMax,dMin);x=cx+Math.cos(q)*d;z=cz+Math.sin(q)*d;const r=Math.hypot(x,z);if(r>6.8){x*=6.8/r;z*=6.8/r}}while((Math.hypot(x-p.x,z-p.z)<minP||ct.list.some(c=>Math.hypot(c.x-x,c.z-z)<2.2)||ml.list.some(c=>Math.hypot(c.x-x,c.z-z)<2.2))&&++k<25);return[x,z]}
-const inPad=()=>GS.has('tramp')&&pads.find(q=>Math.hypot(p.x-q.x,p.z-q.z)<q.r);
-function bounceTramp(q){p.vy=13.5;p.sv=7;q.sq=1;tone(260,760,.28,.3,'triangle')}
+const inPad=()=>pads.find(q=>q.on&&Math.hypot(p.x-q.x,p.z-q.z)<q.r);
+function bounceTramp(q){p.vy=10.5;p.sv=7;q.sq=1;tone(260,760,.28,.3,'triangle')}
 function xTramp(){if(p.stun>0||fx)return;const q=inPad();if(q)bounceTramp(q)}
 const isSlip=()=>state==='play'&&!fx&&p.y===0&&Math.hypot(p.vx,p.vz)>.8&&(inPud(p.x,p.z)||rain.left>0);
 function slipK(){if(p.stun>0)return p.y>0?.35:2;return inPud(p.x,p.z)?.55:rain.left>0?(rain.all?2:.95):6.5}
@@ -365,8 +365,11 @@ function xCollide(){for(const c of ml.list){if(c.t<.3)continue;const dx=p.x-c.x,
 function xReset(){
   score=0;lastSc=-1;pk.forEach((o,i)=>{o.on=false;o.g.visible=false;o.wait=.8+i*1.1});gd.on=false;gd.g.visible=false;gd.wait=rnd(12,8);
   ml.list=[];moles.forEach(m=>m.g.visible=false);rain.all=GS.has('drizzle');rain.left=rain.all?1e9:0;rain.f=rain.all?1:0;rainI.visible=false;dr.forEach(d=>{d.t=0;d.y=-9});
-  const used=[];pads.forEach(q=>{let k=0,x,z;do{const a=rnd(6.28),d=rnd(5.8,2.8);x=Math.cos(a)*d;z=Math.sin(a)*d}while((pud.some(u=>Math.hypot(u.x-x,u.z-z)<u.r+q.r+.6)||used.some(u=>Math.hypot(u.x-x,u.z-z)<3.2)||Math.hypot(x-p.x,z-p.z)<2.6||(typeof GZ!=='undefined'&&z<-3.8&&Math.abs(x)<2.6))&&++k<40);q.x=x;q.z=z;q.g.position.set(x,0,z);used.push(q)})}
+  pads.forEach((q,i)=>{q.on=false;q.k=0;q.g.visible=false;q.tm=3+i*5});const used=[];pads.forEach(q=>{let k=0,x,z;do{const a=rnd(6.28),d=rnd(5.8,2.8);x=Math.cos(a)*d;z=Math.sin(a)*d}while((pud.some(u=>Math.hypot(u.x-x,u.z-z)<u.r+q.r+.6)||used.some(u=>Math.hypot(u.x-x,u.z-z)<3.2)||Math.hypot(x-p.x,z-p.z)<2.6||(typeof GZ!=='undefined'&&z<-3.8&&Math.abs(x)<2.6))&&++k<40);q.x=x;q.z=z;q.g.position.set(x,0,z);used.push(q)})}
 const rbw=new T.Group();[0xff5a5a,0xffa53d,0xffe14d,0x6fd66f,0x4fb3ff,0x8f74ff].forEach((c,i)=>{const m=new T.Mesh(new T.TorusGeometry(26-i*1.1,.56,6,80,Math.PI),new T.MeshBasicMaterial({color:c,transparent:true,opacity:0,fog:false,depthWrite:false}));rbw.add(m)});rbw.position.set(0,-2,-15);rbw.scale.setScalar(.5);rbw.visible=false;S.add(rbw);
+function padSpot(q){let k=0,x,z;do{const a=rnd(6.28),d=rnd(5.8,2.4);x=Math.cos(a)*d;z=Math.sin(a)*d}while((pud.some(u=>Math.hypot(u.x-x,u.z-z)<u.r+q.r+.6)||pads.some(o=>o!==q&&o.on&&Math.hypot(o.x-x,o.z-z)<3.2)||Math.hypot(x-p.x,z-p.z)<2||(typeof GZ!=='undefined'&&z<-3.8&&Math.abs(x)<2.6))&&++k<40);q.x=x;q.z=z;q.g.position.set(x,0,z)}
+function padStep(dt){pads.forEach((q,i)=>{if(state!=='play'){q.on=false}else if(!fx){q.tm-=dt;if(!q.on&&q.tm<=0){padSpot(q);q.on=true;q.tm=rnd(9,7)}else if(q.on&&q.tm<=0){q.on=false;q.tm=rnd(8,5)}}
+  q.sq=Math.max(0,q.sq-dt*4.5);q.k=damp(q.k,q.on?1:0,9,dt);q.g.visible=q.k>.03;q.g.scale.set((1+q.sq*.06)*q.k,(1-q.sq*.5)*Math.max(q.k,.01),(1+q.sq*.06)*q.k)})}
 function xClear(){pk.forEach(o=>{o.on=false;o.g.visible=false});gd.on=false;gd.g.visible=false;ml.list=[];moles.forEach(m=>m.g.visible=false);rain.left=0}
 function addScore(v,t){score+=v;say(t||'+'+v,p.x,p.y+1.9,p.z)}
 function xStep(dt){
@@ -391,7 +394,7 @@ function xView(dt){
   for(const o of pk){if(!o.on)continue;const u=Math.min(1,o.t/.3);o.g.position.set(o.x,o.y+Math.sin(clock*3+o.ph)*.12,o.z);o.g.rotation.y=clock*3+o.ph;o.g.scale.setScalar(ez(u)*.9)}
   if(gd.on){const u=Math.min(1,gd.t/.4),f=gd.life<2?(Math.sin(clock*18)>0?1:.4):1;gd.g.position.set(gd.x,gd.y,gd.z);gd.g.rotation.y=clock*1.2;gd.g.scale.setScalar(ez(u)*1.25*f)}
   for(const c of ml.list){const t=c.t,u=t<0?0:t<.5?t/.5:t<c.life?1:Math.max(0,1-(t-c.life)/.5);c.m.g.visible=t>=0;c.m.m.position.y=-.9+.9*ez(u)+Math.sin(clock*7+c.x)*.03*u;c.m.m.rotation.y=Math.sin(clock*2+c.z)*.5;c.m.mound.scale.set(1.05*ez(u),.22,1.05*ez(u))}
-  pads.forEach(q=>{q.g.visible=GS.has('tramp');q.sq=Math.max(0,q.sq-dt*4.5);q.g.scale.set(1+q.sq*.06,1-q.sq*.45,1+q.sq*.06)});
+  padStep(dt);
   {const t=state==='over'&&opt.stage==='rain'?.7:0,o=rbw.children[0].material.opacity,n=damp(o,t,1.6,dt);rbw.visible=n>.01;rbw.position.y=innerWidth<innerHeight?-5.5:-2;rbw.children.forEach(m=>m.material.opacity=n)}
   rain.f=damp(rain.f,rain.left>0&&(state==='play'||state==='stop')?1:0,3,dt);rainI.visible=rain.f>.02;rainOv.style.opacity=(.5*rain.f).toFixed(3);wetG.visible=rain.f>.02;wetG.children[0].material.opacity=.3*rain.f;
   if(rain.f>.2){let k=dt*50;while(k>0){if(Math.random()<Math.min(1,k))spawnDrop(rnd(8,-8),.05,rnd(7,-8),rnd(.4,-.4),rnd(1.8,.8),rnd(.4,-.4),water,.28);k--}}
