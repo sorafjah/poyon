@@ -90,7 +90,7 @@ button:focus-visible{outline:4px solid #17324d;outline-offset:3px}
 <section id="title" class="ov">
   <h1 aria-label="わらわらふうせん"><span class="l1"><b>わ</b><b>ら</b><b>わ</b><b>ら</b></span><br><span class="l2"><b>ふ</b><b>う</b><b>せ</b><b>ん</b><svg class="lg" viewBox="0 0 60 80" aria-hidden="true"><path d="M30 76c0-8-6-9-2-16" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round"/><path d="M30 60 25 69h10z" fill="#ff5a4d"/><ellipse cx="30" cy="30" rx="26" ry="29" fill="#ff5a4d"/><ellipse cx="19" cy="17" rx="6" ry="9" fill="#fff" opacity=".7" transform="rotate(25 19 17)"/><circle cx="22" cy="34" r="3.2" fill="#17324d"/><circle cx="38" cy="34" r="3.2" fill="#17324d"/><path d="M24 42q6 7 12 0" fill="none" stroke="#17324d" stroke-width="3" stroke-linecap="round"/><circle cx="15" cy="41" r="4" fill="#ff9aa8" opacity=".8"/><circle cx="45" cy="41" r="4" fill="#ff9aa8" opacity=".8"/></svg></span></h1><p>ぜんぶ われるかな？</p>
   <div class="card">
-    <p>ふうせんが 2こ！ 1こを 4かい うつと ポンッ！<br>ぜんぶ わろう</p>
+    <p>ふうせんが 2こ！ 1こを 4かい うつと ポンッ！<br>2かい おとすと ふえるよ</p>
     <div class="set"></div>
     <button class="go" id="start">はじめる</button>
     <a class="go sub" href="../" style="text-align:center;text-decoration:none;line-height:52px">もどる</a>
@@ -111,7 +111,7 @@ const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const rnd=(a=1,b=0)=>b+Math.random()*(a-b),clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),damp=(a,b,k,dt)=>a+(b-a)*(1-Math.exp(-k*dt));
 /* ---------- せってい ---------- */
 const DEF=[['speed','はやさ',[['slow','ゆっくり'],['mid','ふつう'],['fast','はやい']]],['jump','ジャンプ',[['btn','ボタン'],['auto','じどう']]],['snd','おと',[['on','あり'],['off','なし']]],['stage','ステージ',[['plain','ひろば','じゃまものも ボーナスも なし。まずは これ！'],['treasure','たからさがし','コイン・ほし・トランポリン・ゴールドふうせんで とくてんを ふやそう'],['rain','あめのひ','あめで ゆかが つるつる。みずたまりと かぜも ふくよ'],['zoo','どうぶつえん','とり・いぬ・ねこが おじゃましに くるよ'],['mole','もぐらのはたけ','もぐらが でてくる！ トランポリンで とびこえよう'],['fest','おおさわぎ','ぜんぶ のせ！ にぎやかで たいへん']],2]];
-const STG={plain:'bird',zoo:'bird,dog,cat,mole',rain:'puddle,wind,rain'};
+const STG={plain:'bird',zoo:'bird,dog,cat,mole',rain:'drizzle,puddle,wind'};
 let opt={speed:'mid',jump:'btn',snd:'on',stage:'plain'};
 try{const o=JSON.parse(localStorage.getItem('poyonOpt')||'{}');for(const[k,,v,m]of DEF){if(m){if(typeof o[k]==='string')opt[k]=o[k].split(',').filter(x=>v.some(y=>y[0]===x)).join(',')}else if(v.some(x=>x[0]===o[k]))opt[k]=o[k]}}catch{}
 const GS=new Set((STG[opt.stage]||'').split(',').filter(Boolean));
@@ -196,7 +196,7 @@ const star=(()=>{const s=new T.Shape();for(let i=0;i<10;i++){const a=i*Math.PI/5
 const KIND=[['ほしが いっぱい！',star],['ボールが いっぱい！',new T.SphereGeometry(.28,18,14)],['ドーナツが いっぱい！',new T.TorusGeometry(.24,.12,12,22)]];
 const prize=new T.InstancedMesh(star,new T.MeshPhongMaterial({shininess:60}),NP);
 for(const[m,n]of[[conf,NC],[prize,NP]]){m.frustumCulled=false;m.visible=false;S.add(m);for(let i=0;i<n;i++)m.setColorAt(i,CC[(i*5)%CC.length])}
-let bits=[],prizeT=0;
+let bits=[],prizeT=0,drops=0;
 function burst(x,y,z,r,kind,bx=0,by=0,bz=0){
   bits=[];for(let i=0;i<NC+NP;i++){const a=rnd(6.28),u=rnd(1,-1),q=Math.sqrt(1-u*u),pz=i>=NC,v=pz?rnd(5,2):rnd(8,2);
     bits.push({x:x+Math.cos(a)*q*r*.7,y:y+u*r*.7,z:z+Math.sin(a)*q*r*.7,vx:Math.cos(a)*q*v+bx*.6,vy:u*v*.7+3.5+by*.2,vz:Math.sin(a)*q*v+bz*.6,a:rnd(6),b:rnd(6),w:rnd(6,-6),pz,ph:rnd(6)})}
@@ -394,7 +394,7 @@ function xView(dt){
   if(gd.on){const u=Math.min(1,gd.t/.4),f=gd.life<2?(Math.sin(clock*18)>0?1:.4):1;gd.g.position.set(gd.x,gd.y,gd.z);gd.g.rotation.y=clock*1.2;gd.g.scale.setScalar(ez(u)*1.25*f)}
   for(const c of ml.list){const t=c.t,u=t<0?0:t<.5?t/.5:t<c.life?1:Math.max(0,1-(t-c.life)/.5);c.m.g.visible=t>=0;c.m.m.position.y=-.9+.9*ez(u)+Math.sin(clock*7+c.x)*.03*u;c.m.m.rotation.y=Math.sin(clock*2+c.z)*.5;c.m.mound.scale.set(1.05*ez(u),.22,1.05*ez(u))}
   pads.forEach(q=>{q.g.visible=GS.has('tramp');q.sq=Math.max(0,q.sq-dt*4.5);q.g.scale.set(1+q.sq*.06,1-q.sq*.45,1+q.sq*.06)});
-  {const t=state==='over'&&GS.has('rain')?.7:0,o=rbw.children[0].material.opacity,n=damp(o,t,1.6,dt);rbw.visible=n>.01;rbw.position.y=innerWidth<innerHeight?-5.5:-2;rbw.children.forEach(m=>m.material.opacity=n)}
+  {const t=state==='over'&&opt.stage==='rain'?.7:0,o=rbw.children[0].material.opacity,n=damp(o,t,1.6,dt);rbw.visible=n>.01;rbw.position.y=innerWidth<innerHeight?-5.5:-2;rbw.children.forEach(m=>m.material.opacity=n)}
   rain.f=damp(rain.f,rain.left>0&&(state==='play'||state==='stop')?1:0,3,dt);rainI.visible=rain.f>.02;rainOv.style.opacity=(.5*rain.f).toFixed(3);wetG.visible=rain.f>.02;wetG.children[0].material.opacity=.3*rain.f;
   if(rain.f>.2){let k=dt*50;while(k>0){if(Math.random()<Math.min(1,k))spawnDrop(rnd(8,-8),.05,rnd(7,-8),rnd(.4,-.4),rnd(1.8,.8),rnd(.4,-.4),water,.28);k--}}
   if(rainI.visible){rainI.material.opacity=.7*rain.f;dum.rotation.set(0,0,.12);dum.scale.set(1,1,1);for(let i=0;i<NR;i++){rain.y[i]-=rain.v[i]*dt;if(rain.y[i]<0)rain.y[i]+=9;dum.position.set(rain.x[i],rain.y[i],rain.z[i]);dum.updateMatrix();rainI.setMatrixAt(i,dum.matrix)}rainI.instanceMatrix.needsUpdate=true}
@@ -410,7 +410,7 @@ const key={},stick={id:null,x:0,y:0,ox:0,oy:0};
 const cIdx=(q=b)=>Math.round(q.level*(COL.length-1)/MAX);
 function reset(){
   Object.assign(p,{x:0,y:0,z:1.6,vx:0,vz:0,vy:0,face:0,mode:'',jt:0,stun:0});
-  popped=0;B.forEach((q,i)=>Object.assign(q,{x:[-2.4,2.4][i]??0,y:[5.4,6.8][i]??9,z:[-1,.8][i]??0,vx:0,vy:0,vz:0,r:lvR(0),s:0,sv:0,drop:false,on:i<2,al:1,rot:i*2,wx:0,wz:0,level:0,gb:0,sp:1,esc:false}));b=B[0];p.tgt=null;
+  popped=0;drops=0;B.forEach((q,i)=>Object.assign(q,{x:[-2.4,2.4][i]??0,y:[5.4,6.8][i]??9,z:[-1,.8][i]??0,vx:0,vy:0,vz:0,r:lvR(0),s:0,sv:0,drop:false,on:i<2,al:1,rot:i*2,wx:0,wz:0,level:0,gb:0,sp:1,esc:false}));b=B[0];p.tgt=null;
   time=hits=combo=best=cool=joy=kick=0;fx=null;conf.visible=prize.visible=false;flash.visible=false;balsX.forEach(o=>o.m.color.copy(COL[0]));gimReset();hud()}
 function hud(){const al=B.filter(q=>q.on).length;$('#msg').textContent='のこり '+al+' こ';$('#cnt').textContent=combo>1?combo+' れんぞく':'';$('#bar i').style.width=popped/(popped+al)*100+'%'}
 const focusB=()=>{let bs=null,bd=1e9;for(const q of B){if(!q.on)continue;const d=Math.hypot(q.x-p.x,q.z-p.z)+(q.vy>.8&&!q.drop?3:0);if(d<bd){bd=d;bs=q}}return bs||b};
@@ -498,7 +498,7 @@ function stepB(dt){
   const kk=190/(1+b.r*.7);b.sv+=(-kk*b.s-5.5*b.sv)*dt;b.s=clamp(b.s+b.sv*dt,-.42,.42);
   if(fx)return;
   if(b.y-b.r<0){b.y=b.r;b.vy=state==='play'?2.1:5;if(state==='play'&&b.level===0&&!fx&&!b.esc){b.gb=(b.gb||0)+1;if(b.gb>=6&&b.gb<8)tone(880,880,.07,.12);if(b.gb>=8)escapeB()}b.vx*=.4;b.vz*=.4;b.sv=-5;
-    if(state==='play'){if(!b.drop){b.drop=true;b.fl=0;combo=0;potan();hud()}else if(++b.fl===2){if(b.level>0){b.level--;say('ぷしゅ〜',b.x,b.y,b.z)}potan();hud()}}}
+    if(state==='play'){if(!b.drop){b.drop=true;b.fl=0;combo=0;potan();if(++drops%2===0)bringFriends();hud()}else if(++b.fl===2){if(b.level>0){b.level--;say('ぷしゅ〜',b.x,b.y,b.z)}potan();hud()}}}
   if(state!=='play')return;
   if(b.level>0)b.gb=0;
   const d=dist(),u=under(d);
@@ -542,6 +542,7 @@ function view(dt){
   for(const q of LL){top=Math.max(top,5.4+2*q.r,state==='play'?q.y+q.r+.3:0);minx=Math.min(minx,q.x-q.r);maxx=Math.max(maxx,q.x+q.r);sx+=q.x;sz+=q.z;nn++;mr=Math.max(mr,q.r)}
   const hw=(maxx-minx)/2+1.15,vh=top/2+1.5;
   let dd=Math.max(vh/tn,hw/(tn*as))+mr*.6,tx=(minx+maxx)/2,tz=sz/nn,ty=top*.5-.75+vh*70/H;dd*=1+50/H;
+  if(state==='play')dd=fitD(tx,ty,tz,dd,e);
   if(state==='title'){dd=Math.max(13,7.5/as);tx=as<1?0:.6;tz=0;ty=as<.9?-.1:1.6}
   if(state==='over'){dd=Math.max(11,6.2/as);tx=p.x;tz=p.z;ty=$('#over').hidden?3:as<1?-.6:1}
   const K=state==='over'?1.8:2.6;cv.x=damp(cv.x,tx,K,dt);cv.y=damp(cv.y,ty,K,dt);cv.z=damp(cv.z,tz,K,dt);cv.d=damp(cv.d,dd,K,dt);
@@ -550,6 +551,14 @@ function view(dt){
   /* キャラが かくれたら ふうせんを すかす */
   B.forEach((q,i)=>{const o=balsX[i];let hid=false;if(q.on){const a=cam.position,dx=p.x-a.x,dy=p.y+1-a.y,dz=p.z-a.z,l=dx*dx+dy*dy+dz*dz,t=clamp(((q.x-a.x)*dx+(q.y-a.y)*dy+(q.z-a.z)*dz)/l,0,1);hid=t<.995&&Math.hypot(a.x+dx*t-q.x,a.y+dy*t-q.y,a.z+dz*t-q.z)<q.r*.95}
     q.al=damp(q.al,hid&&state==='play'?.5:1,9,dt);o.m.opacity=q.al;o.m.depthWrite=q.al>.95;o.sh.material.opacity=.6*q.al})}
+const cam2=new T.PerspectiveCamera(48,1,.1,200),pv=new T.Vector3();
+function fitD(tx,ty,tz,dd,e){cam2.aspect=W/H;cam2.updateProjectionMatrix();const P=[[p.x,0,p.z],[p.x,2.1,p.z]];
+  for(const q of(typeof B!=='undefined'?B:[b]))if(q.on&&!q.esc&&(q.sp===undefined||q.sp>0))P.push([q.x,q.y+q.r,q.z],[q.x,Math.max(0,q.y-q.r),q.z],[q.x,0,q.z]);
+  const yb=-1+2*Math.min(.2,170/H),ytop=.9,xs=.9;
+  for(let i=0;i<24;i++){cam2.position.set(tx,ty+Math.sin(e)*dd,tz+Math.cos(e)*dd);cam2.lookAt(tx,ty,tz);cam2.updateMatrixWorld();let ok=true;
+    for(const c of P){pv.set(c[0],c[1],c[2]).project(cam2);if(pv.x<-xs||pv.x>xs||pv.y<yb||pv.y>ytop){ok=false;break}}
+    if(ok)break;dd*=1.07}
+  return dd}
 function size(){W=innerWidth;H=innerHeight;R.setSize(W,H,false);cam.aspect=W/H;cam.updateProjectionMatrix()}
 addEventListener('resize',()=>{size();if(stick.id===null)restSt()});
 let last=0,acc=0;
@@ -568,8 +577,16 @@ function prewarm(){
 /* ---------- そうさ ---------- */
 const show=s=>{state=s;$('#title').hidden=s!=='title';$('#stop').hidden=s!=='stop';$('#over').hidden=true;$('#hud').hidden=s!=='play';$('#sup').hidden=s!=='play';endStick();if(s!=='play')$('#wd').hidden=true};
 function home(){reset();b.y=4;show('title')}
+const SONG={bpm:150,m:'F5 F5 - C5 A4 C5 F5 - G5 G5 - D5 A#4 D5 G5 - A5 G5 F5 E5 D5 C5 A4 C5 F5 - C5 - F5 - - -'.split(' '),bass:'F2 F2 G2 C3 F2 D3 C3 F2'.split(' ')};let bgT=0,bgI=0,bgOn=false;
+function nf(n){const m={C:0,D:2,E:4,F:5,G:7,A:9,B:11}[n[0]],sh=n[1]==='#'?1:0;return 440*Math.pow(2,(m+sh+12*(+n.slice(1+sh)+1)-69)/12)}
+function bgN(f,t,d,v,ty){const o=ac.createOscillator(),g=ac.createGain();o.type=ty;o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.015);g.gain.exponentialRampToValueAtTime(.0004,t+d);o.connect(g).connect(out);o.start(t);o.stop(t+d+.05)}
+setInterval(()=>{if(!(ac&&state==='play'&&opt.snd!=='off'&&!document.hidden)){bgOn=false;return}
+  const sp=60/SONG.bpm/2;if(!bgOn){bgOn=true;bgT=ac.currentTime+.08;bgI=0}
+  while(bgT<ac.currentTime+.3){const M=SONG.m[bgI%SONG.m.length];if(M!=='-')bgN(nf(M),bgT,sp*1.5,.028,'square');
+    if(bgI%4===0)bgN(nf(SONG.bass[(bgI/4|0)%SONG.bass.length]),bgT,sp*3.4,.09,'triangle');
+    if(bgI%2===1)bgN(2200,bgT,.04,.008,'square');bgT+=sp;bgI++}},50);
 let plays=0;
-function play(){opt.stage=plays++?(Math.random()<.5?'zoo':'rain'):'plain';GS.clear();STG[opt.stage].split(',').forEach(x=>GS.add(x));audio();reset();show('play')}
+function play(){opt.stage=plays===0?'plain':plays===1?(Math.random()<.5?'zoo':'rain'):(opt.stage==='zoo'?'rain':'zoo');plays++;GS.clear();STG[opt.stage].split(',').forEach(x=>GS.add(x));audio();reset();show('play')}
 $('#start').onclick=$('#again').onclick=play;$('#resume').onclick=()=>{audio();show('play')};$('#pause').onclick=()=>show('stop');$$('[data-home]').forEach(e=>e.onclick=home);
 const cvs=$('#c'),st=$('#st');
 function restSt(){if(state==='play'){st.hidden=false;st.classList.add('rest');st.style.left='88px';st.style.top=(innerHeight-120)+'px';st.firstElementChild.style.transform=''}else st.hidden=true}
